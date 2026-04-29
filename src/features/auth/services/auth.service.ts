@@ -33,7 +33,7 @@ async function postAuth(endpoint: string, body: Record<string, unknown>) {
       (payload as { message?: string } | null)?.message ||
       (payload as { error?: string } | null)?.error ||
       "Authentication request failed";
-    throw new Error(message);
+    throw new AuthApiError(message, response.status);
   }
 
   return payload;

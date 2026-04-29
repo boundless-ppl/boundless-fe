@@ -8,6 +8,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { Eye, EyeOff, Loader2, ShieldCheck, UserPlus } from "lucide-react";
 
+import { AuthApiError } from "@/features/auth/services/auth.service";
 import { useAuth } from "@/lib/auth-context";
 import {
   Form,
@@ -45,13 +46,30 @@ export const RegisterFormSection = () => {
     },
   });
 
+  const resolveRegisterError = (error: unknown) => {
+    if (error instanceof AuthApiError) {
+      if (error.statusCode === 409) {
+        return "Email sudah terdaftar. Silakan gunakan email lain atau masuk.";
+      }
+      if (error.statusCode === 400) {
+        return "Pastikan semua data sudah benar dan memenuhi persyaratan.";
+      }
+    }
+
+    if (error instanceof Error) {
+      return error.message || "Registrasi gagal.";
+    }
+
+    return "Registrasi gagal.";
+  };
+
   const onSubmit = async (data: RegisterFormSchema) => {
     setAuthError(null);
 
     try {
       await register({
-        nama_lengkap: data.name,
-        email: data.email,
+        nama_lengkap: data.name.trim(),
+        email: data.email.trim().toLowerCase(),
         role: "user",
         password: data.password,
       });
@@ -62,11 +80,7 @@ export const RegisterFormSection = () => {
       );
     } catch (err: unknown) {
       setIsNavigating(false);
-      if (err instanceof Error) {
-        setAuthError(err.message || "Registration failed.");
-      } else {
-        setAuthError("Registration failed.");
-      }
+      setAuthError(resolveRegisterError(err));
     }
   };
 
