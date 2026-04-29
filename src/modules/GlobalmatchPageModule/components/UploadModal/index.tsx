@@ -93,7 +93,7 @@ function StepIndicator({ current }: Readonly<{ current: ModalStep }>) {
             </div>
             {i < STEPS.length - 1 && (
               <div
-                className={`mb-4 mx-2 h-[2px] w-10 rounded-full transition-colors ${i < currentIndex ? "bg-[#fa8613]" : "bg-[#e8e0d5]"}`}
+                className={`mb-4 mx-2 h-0.5 w-10 rounded-full transition-colors ${i < currentIndex ? "bg-[#fa8613]" : "bg-[#e8e0d5]"}`}
               />
             )}
           </div>
@@ -248,7 +248,7 @@ export function UploadModal({ open, onOpenChange }: UploadModalProps) {
                 <h3 className="text-[17px] font-semibold text-[#2b2b2b]">
                   Menganalisis Profil Anda...
                 </h3>
-                <p className="text-[13px] text-[#9b9b9b] min-h-[20px] transition-all">
+                <p className="text-[13px] text-[#9b9b9b] min-h-5 transition-all">
                   {loadingMessages[loadingStep]}
                 </p>
               </div>

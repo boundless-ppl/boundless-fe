@@ -39,8 +39,10 @@ export const GetStartedSection = () => {
         setTypedText(current.slice(0, typedText.length - 1));
       }, ERASE_SPEED_MS);
     } else if (isErasing && typedText.length === 0) {
-      setIsErasing(false);
-      setActiveIndex((prev) => (prev + 1) % concerns.length);
+      timeoutId = setTimeout(() => {
+        setIsErasing(false);
+        setActiveIndex((prev) => (prev + 1) % concerns.length);
+      }, 0);
     }
 
     return () => {
@@ -88,14 +90,14 @@ export const GetStartedSection = () => {
             <div className="flex h-11 w-11 items-center justify-center rounded-full border border-[#f2e6d9] bg-[#fff5ea] text-sm font-semibold text-[#f58a1f] shadow-[0_8px_18px_rgba(245,138,31,0.18)]">
               B
             </div>
-            <div className="relative w-[260px] rounded-2xl border border-[#f2e6d9] bg-white/90 px-5 py-4 shadow-[0_16px_32px_rgba(31,31,31,0.08)] backdrop-blur sm:w-[320px] md:w-[420px]">
+            <div className="relative w-65 rounded-2xl border border-[#f2e6d9] bg-white/90 px-5 py-4 shadow-[0_16px_32px_rgba(31,31,31,0.08)] backdrop-blur sm:w-[320px] md:w-105">
               <span className="absolute -left-2 top-6 h-4 w-4 rotate-45 border-l border-b border-[#f2e6d9] bg-white/90" />
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#f58a1f]">
                 Questions we can answer
               </p>
-              <p className="mt-3 min-h-[56px] text-lg md:text-xl font-medium text-[#1f2937]">
+              <p className="mt-3 min-h-14 text-lg md:text-xl font-medium text-[#1f2937]">
                 “{typedText}”
-                <span className="ml-0.5 inline-block w-2 translate-y-[2px] animate-pulse bg-[#f58a1f]">
+                <span className="ml-0.5 inline-block w-2 translate-y-0.5 animate-pulse bg-[#f58a1f]">
                   &nbsp;
                 </span>
               </p>
