@@ -1,6 +1,14 @@
 import Image from "next/image";
+import Link from "next/link";
 import { FEATURES } from "../constant";
 import { ProductValueCard } from "../components/ProductValueCard";
+
+const FEATURE_LINKS: Record<string, string> = {
+  "Scholarship Hub": "/scholarship",
+  "Globalmatch AI": "/globalmatch",
+  Dreamtracker: "/dreamtracker",
+  "Auto-Fill": "/register",
+};
 
 export const ProductValuesSection = () => {
   return (
@@ -27,8 +35,19 @@ export const ProductValuesSection = () => {
               title={feature.title}
               description={feature.description}
               icon={feature.icon}
+              href={feature.title === "Auto-Fill" ? undefined : FEATURE_LINKS[feature.title] ?? "/register"}
+              ctaLabel={feature.title === "Auto-Fill" ? "Coming soon" : undefined}
             />
           ))}
+        </div>
+
+        <div className="mt-10 md:mt-12 flex justify-center">
+          <Link
+            href="/register"
+            className="inline-flex items-center rounded-full bg-white px-6 py-3 text-sm font-bold text-[#f58a1f] shadow-[0_12px_28px_rgba(0,0,0,0.18)] transition-transform duration-300 hover:-translate-y-0.5"
+          >
+            Coba semua fitur Boundless
+          </Link>
         </div>
       </div>
     </section>
