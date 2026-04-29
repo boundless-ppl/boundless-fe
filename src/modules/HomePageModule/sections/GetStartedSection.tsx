@@ -91,7 +91,7 @@ export const GetStartedSection = () => {
             <div className="relative w-[260px] rounded-2xl border border-[#f2e6d9] bg-white/90 px-5 py-4 shadow-[0_16px_32px_rgba(31,31,31,0.08)] backdrop-blur sm:w-[320px] md:w-[420px]">
               <span className="absolute -left-2 top-6 h-4 w-4 rotate-45 border-l border-b border-[#f2e6d9] bg-white/90" />
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#f58a1f]">
-                Pertanyaan yang sering muncul
+                Questions we can answer
               </p>
               <p className="mt-3 min-h-[56px] text-lg md:text-xl font-medium text-[#1f2937]">
                 “{typedText}”
