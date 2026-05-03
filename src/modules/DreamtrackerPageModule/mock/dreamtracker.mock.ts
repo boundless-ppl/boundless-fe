@@ -477,7 +477,8 @@ export async function getMockSummary(): Promise<DreamTrackerDashboardSummary> {
 export async function getMockGrouped(params?: { include_default_detail?: boolean }): Promise<DreamTrackerGroupedResponse> {
   await delay(400);
   if (params?.include_default_detail) return mockGroupedResponse;
-  const { default_detail: _, ...rest } = mockGroupedResponse;
+  const rest = { ...mockGroupedResponse };
+  delete rest.default_detail;
   return rest;
 }
 

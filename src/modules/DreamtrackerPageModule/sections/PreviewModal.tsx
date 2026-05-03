@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useState } from "react";
 import { X, Upload } from "lucide-react";
 import { getAuthToken } from "@/features/auth/services/auth.service";
@@ -124,9 +125,12 @@ export const PreviewModal = ({ req, onClose, onReupload }: Props) => {
           )}
 
           {previewUrl && showAsImage ? (
-            <img
+            <Image
               src={previewUrl}
               alt={req.requirement_label}
+              width={1200}
+              height={1600}
+              unoptimized
               className="w-full h-auto rounded-xl object-contain"
             />
           ) : null}
