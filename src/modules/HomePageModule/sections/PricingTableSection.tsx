@@ -15,6 +15,7 @@ import { FEATURES_NEW, PLAN_FEATURES, FEATURE_FLAGS } from "../constant";
 
 const getPriceSubtext = (durationMonths: number, totalPrice: number) => {
   const periodLabel = durationMonths === 1 ? "per bulan" : durationMonths === 12 ? "per tahun" : `per ${durationMonths} bulan`;
+
   const monthlyPrice = Math.round(totalPrice / durationMonths);
   return {
     left: `${periodLabel} ·`,
@@ -262,11 +263,15 @@ export default function PricingTableSection({ initialPackages }: Props) {
 
                         <div>
                           <p className="text-[#FA8613] text-sm font-semibold tracking-wide uppercase">{plan.name}</p>
-                          {plan.savingsLabel && (
-                            <span className="inline-block mt-1 bg-orange-50 text-[#FA8613] text-xs font-medium px-2.5 py-0.5 rounded-full">
-                              {plan.savingsLabel}
-                            </span>
-                          )}
+                          <span
+                            aria-hidden={!plan.savingsLabel}
+                            className={cn(
+                              "mt-1 inline-flex min-h-6 items-center rounded-full bg-orange-50 px-2.5 py-0.5 text-xs font-medium text-[#FA8613]",
+                              !plan.savingsLabel && "opacity-0"
+                            )}
+                          >
+                            {plan.savingsLabel ?? ""}
+                          </span>
                         </div>
 
                         <div>
