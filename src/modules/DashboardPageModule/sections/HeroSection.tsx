@@ -15,14 +15,21 @@ export const HeroSection = () => {
   const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
-    const current = PHRASES[phraseIndex];
+    if (PHRASES.length === 0) {
+      setDisplayed("");
+      return;
+    }
+
+    const current = PHRASES[phraseIndex % PHRASES.length];
 
     if (!isDeleting && displayed === current) {
+      // Pause after a phrase is fully typed before deleting it.
       const timeout = setTimeout(() => setIsDeleting(true), PAUSE_AFTER_TYPE);
       return () => clearTimeout(timeout);
     }
 
     if (isDeleting && displayed === "") {
+      // Pause once the text is cleared before advancing to the next phrase.
       const timeout = setTimeout(() => {
         setPhraseIndex((i) => (i + 1) % PHRASES.length);
         setIsDeleting(false);
@@ -30,6 +37,7 @@ export const HeroSection = () => {
       return () => clearTimeout(timeout);
     }
 
+    // Type or delete a single character on each tick so the cursor feels steady.
     const timeout = setTimeout(() => {
       setDisplayed(isDeleting ? current.slice(0, displayed.length - 1) : current.slice(0, displayed.length + 1));
     }, isDeleting ? DELETING_SPEED : TYPING_SPEED);
@@ -48,7 +56,7 @@ export const HeroSection = () => {
       <div className="relative z-10 text-center max-w-2xl">
         <h1 className="mt-3 text-3xl md:text-4xl font-bold tracking-tight text-white min-h-[1.5em]">
           {displayed}
-          <span className="animate-pulse">|</span>
+          <span aria-hidden="true" className="animate-pulse">|</span>
         </h1>
         <p className="mt-3 text-base leading-7 text-white/80">
           Temukan universitas impianmu, lacak progres, dan cari beasiswa — semua dalam satu platform. Globalmatch AI, Dreamtracker, dan Scholarship Hub sudah siap untukmu.
