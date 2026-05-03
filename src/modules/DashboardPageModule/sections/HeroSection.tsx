@@ -16,7 +16,6 @@ export const HeroSection = () => {
 
   useEffect(() => {
     if (PHRASES.length === 0) {
-      setDisplayed("");
       return;
     }
 
