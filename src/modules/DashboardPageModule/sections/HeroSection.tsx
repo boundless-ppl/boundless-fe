@@ -15,18 +15,16 @@ export const HeroSection = () => {
   const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
-    if (PHRASES.length === 0) {
-      return;
-    }
-
-    const current = PHRASES[phraseIndex % PHRASES.length];
+    const current = PHRASES[phraseIndex];
 
     if (!isDeleting && displayed === current) {
+      // Pause after a phrase is fully typed before deleting it.
       const timeout = setTimeout(() => setIsDeleting(true), PAUSE_AFTER_TYPE);
       return () => clearTimeout(timeout);
     }
 
     if (isDeleting && displayed === "") {
+      // Pause once the text is cleared before advancing to the next phrase.
       const timeout = setTimeout(() => {
         setPhraseIndex((i) => (i + 1) % PHRASES.length);
         setIsDeleting(false);
@@ -34,6 +32,7 @@ export const HeroSection = () => {
       return () => clearTimeout(timeout);
     }
 
+    // Type or delete a single character on each tick so the cursor feels steady.
     const timeout = setTimeout(() => {
       setDisplayed(isDeleting ? current.slice(0, displayed.length - 1) : current.slice(0, displayed.length + 1));
     }, isDeleting ? DELETING_SPEED : TYPING_SPEED);
