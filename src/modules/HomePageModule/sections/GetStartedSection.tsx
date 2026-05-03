@@ -1,10 +1,58 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
+
+const TYPING_SPEED_MS = 42;
+const HOLD_MS = 1400;
+const ERASE_SPEED_MS = 24;
 
 export const GetStartedSection = () => {
+  const concerns = useMemo(
+    () => [
+      "Universitas mana yang cocok untuk profilku?",
+      "Bagaimana cara menyusun roadmap beasiswa dari sekarang?",
+      "Dokumen apa saja yang perlu disiapkan dan kapan deadlinenya?",
+      "Bagaimana shortlist kampus yang realistis dengan budgetku?",
+    ],
+    []
+  );
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [typedText, setTypedText] = useState("");
+  const [isErasing, setIsErasing] = useState(false);
+
+  useEffect(() => {
+    let timeoutId: ReturnType<typeof setTimeout> | undefined;
+    const current = concerns[activeIndex] ?? "";
+
+    if (!isErasing && typedText.length < current.length) {
+      timeoutId = setTimeout(() => {
+        setTypedText(current.slice(0, typedText.length + 1));
+      }, TYPING_SPEED_MS);
+    } else if (!isErasing && typedText.length === current.length) {
+      timeoutId = setTimeout(() => {
+        setIsErasing(true);
+      }, HOLD_MS);
+    } else if (isErasing && typedText.length > 0) {
+      timeoutId = setTimeout(() => {
+        setTypedText(current.slice(0, typedText.length - 1));
+      }, ERASE_SPEED_MS);
+    } else if (isErasing && typedText.length === 0) {
+      timeoutId = setTimeout(() => {
+        setIsErasing(false);
+        setActiveIndex((prev) => (prev + 1) % concerns.length);
+      }, 0);
+    }
+
+    return () => {
+      if (timeoutId) clearTimeout(timeoutId);
+    };
+  }, [activeIndex, concerns, isErasing, typedText]);
+
   return (
     <section
-      className="min-h-screen flex flex-col items-center justify-center px-4 py-12 relative overflow-hidden"
+      className="relative overflow-hidden px-4 py-12 md:py-16"
       style={{ background: "linear-gradient(180deg, #FFF 0%, #FFF3E6 100%)" }}
     >
       <Image
@@ -13,79 +61,49 @@ export const GetStartedSection = () => {
         width={800}
         height={400}
         quality={100}
-        className="absolute bottom-0 left-1/2 transform -translate-x-1/2 z-0 w-full max-w-3xl opacity-30 md:opacity-100"
+        className="pointer-events-none absolute bottom-0 left-1/2 z-0 w-full max-w-3xl -translate-x-1/2 opacity-30 md:opacity-100"
       />
 
-      <Image
-        src="/kiri-atas.png"
-        alt="Student testimonial"
-        width={300}
-        height={120}
-        quality={100}
-        className="hidden md:block absolute top-20 left-10 z-5 w-48 lg:w-72"
-      />
+      <div className="relative z-10 mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-4 md:grid-cols-[1.1fr_0.9fr]">
+        <div>
+          <Image
+            src="/boundless.png"
+            alt="Boundless Logo"
+            width={449}
+            height={128}
+            quality={100}
+            className="mb-6 w-56 md:w-72 h-auto"
+          />
+          <h1 className="text-3xl md:text-5xl lg:text-6xl font-bold text-[#1f2937] leading-tight">
+            Membuka Jalan untuk <span className="text-[#f58a1f]">Study Abroad</span>
+          </h1>
+          <Link
+            href="/register"
+            className="mt-7 inline-flex items-center rounded-md bg-[linear-gradient(180deg,#4479B2_0%,#669DD9_100%)] px-6 py-3 text-sm font-bold text-white shadow-[0px_2px_4px_0px_#00000040]"
+          >
+            Mulai
+          </Link>
+        </div>
 
-      <Image
-        src="/kiri-tengah.png"
-        alt="Student testimonial"
-        width={300}
-        height={120}
-        quality={100}
-        className="hidden lg:block absolute bottom-60 left-10 transform translate-y-1/3 z-5 w-48 lg:w-72"
-      />
-
-      <Image
-        src="/kiri-bawah.png"
-        alt="Student testimonial"
-        width={300}
-        height={120}
-        quality={100}
-        className="hidden md:block absolute bottom-20 left-4 md:left-20 translate-x-1/2 transform translate-y-1/3 z-5 w-48 lg:w-72"
-      />
-
-      <Image
-        src="/kanan-atas.png"
-        alt="Student testimonial"
-        width={300}
-        height={120}
-        quality={100}
-        className="hidden md:block absolute top-20 right-10 z-5 w-48 lg:w-72"
-      />
-
-      <Image
-        src="/kanan-tengah.png"
-        alt="Student testimonial"
-        width={300}
-        height={120}
-        quality={100}
-        className="hidden lg:block absolute bottom-60 right-10 transform translate-y-1/3 z-5 w-48 lg:w-72"
-      />
-
-      <Image
-        src="/kanan-bawah.png"
-        alt="Student testimonial"
-        width={300}
-        height={120}
-        quality={100}
-        className="hidden md:block absolute bottom-20 right-4 md:right-20 -translate-x-1/2 transform translate-y-1/3 z-5 w-48 lg:w-72"
-      />
-
-      <div className="text-center max-w-4xl mx-auto relative z-10 px-4">
-        <Image
-          src="/boundless.png"
-          alt="Boundless Logo"
-          width={449}
-          height={128}
-          quality={100}
-          className="mx-auto mb-6 md:mb-8 w-64 md:w-96 h-auto"
-        />
-        <h1 className="text-3xl md:text-5xl lg:text-6xl font-bold text-gray-900 mb-6 md:mb-8 leading-tight">
-          Breaking Barriers to <br></br>
-          <span className="text-orange-400">Studying Abroad</span>
-        </h1>
-        <button className="bg-[linear-gradient(180deg,#4479B2_0%,#669DD9_100%)] backdrop-blur-sm shadow-[0px_2px_4px_0px_#00000040] px-6 md:px-8 py-3 md:py-4 rounded-md text-white font-bold text-sm md:text-base">
-          <Link href="/register">Mulai</Link>
-        </button>
+        <div className="flex justify-start md:justify-end">
+          <div className="flex items-start gap-3">
+            <div className="flex h-11 w-11 items-center justify-center rounded-full border border-[#f2e6d9] bg-[#fff5ea] text-sm font-semibold text-[#f58a1f] shadow-[0_8px_18px_rgba(245,138,31,0.18)]">
+              B
+            </div>
+            <div className="relative w-65 rounded-2xl border border-[#f2e6d9] bg-white/90 px-5 py-4 shadow-[0_16px_32px_rgba(31,31,31,0.08)] backdrop-blur sm:w-[320px] md:w-105">
+              <span className="absolute -left-2 top-6 h-4 w-4 rotate-45 border-l border-b border-[#f2e6d9] bg-white/90" />
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#f58a1f]">
+                Questions we can answer
+              </p>
+              <p className="mt-3 min-h-14 text-lg md:text-xl font-medium text-[#1f2937]">
+                “{typedText}”
+                <span className="ml-0.5 inline-block w-2 translate-y-0.5 animate-pulse bg-[#f58a1f]">
+                  &nbsp;
+                </span>
+              </p>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   );

@@ -8,6 +8,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { Eye, EyeOff, Loader2, LogIn } from "lucide-react";
 
+import { AuthApiError } from "@/features/auth/services/auth.service";
 import { useAuth } from "@/lib/auth-context";
 import {
   Form,
@@ -41,6 +42,30 @@ export const LoginFormSection = () => {
     },
   });
 
+  const resolveLoginError = (error: unknown) => {
+    if (error instanceof AuthApiError) {
+      if (error.statusCode === 429) {
+        const minutesMatch = /(\d+)/.exec(error.message);
+        if (minutesMatch?.[1]) {
+          return `Terlalu banyak percobaan. Coba lagi dalam ${minutesMatch[1]} menit.`;
+        }
+        return "Terlalu banyak percobaan. Coba lagi beberapa saat lagi.";
+      }
+      if (error.statusCode === 401) {
+        return "Email atau kata sandi salah.";
+      }
+      if (error.statusCode === 400) {
+        return "Pastikan email dan kata sandi sudah benar.";
+      }
+    }
+
+    if (error instanceof Error) {
+      return error.message || "Login gagal.";
+    }
+
+    return "Login gagal.";
+  };
+
   const onSubmit = async (data: LoginFormSchema) => {
     setAuthError(null);
 
@@ -54,11 +79,7 @@ export const LoginFormSection = () => {
       router.push(safeNextPath ?? "/dashboard");
     } catch (err: unknown) {
       setIsNavigating(false);
-      if (err instanceof Error) {
-        setAuthError(err.message ?? "Login failed.");
-      } else {
-        setAuthError("Login failed.");
-      }
+      setAuthError(resolveLoginError(err));
     }
   };
 
