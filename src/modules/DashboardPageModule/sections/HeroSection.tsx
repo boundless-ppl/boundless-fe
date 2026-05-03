@@ -15,10 +15,6 @@ export const HeroSection = () => {
   const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
-    if (PHRASES.length === 0) {
-      return;
-    }
-
     const current = PHRASES[phraseIndex % PHRASES.length];
 
     if (!isDeleting && displayed === current) {
