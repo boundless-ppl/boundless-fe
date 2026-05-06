@@ -132,9 +132,6 @@ export const PreviewModal = ({ req, onClose, onReupload }: Props) => {
               height={1600}
               unoptimized
               className="w-full h-auto rounded-xl object-contain"
-              width={800}
-              height={600}
-              unoptimized
             />
           ) : null}
 
