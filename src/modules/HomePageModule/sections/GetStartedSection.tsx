@@ -77,12 +77,14 @@ export const GetStartedSection = () => {
           <h1 className="text-3xl md:text-5xl lg:text-6xl font-bold text-[#1f2937] leading-tight">
             Membuka Jalan untuk <span className="text-[#f58a1f]">Study Abroad</span>
           </h1>
-          <Link
-            href="/register"
-            className="mt-7 inline-flex items-center rounded-md bg-[linear-gradient(180deg,#4479B2_0%,#669DD9_100%)] px-6 py-3 text-sm font-bold text-white shadow-[0px_2px_4px_0px_#00000040]"
-          >
-            Mulai
-          </Link>
+          <div className="mt-7 flex items-center gap-3">
+            <Link
+              href="/register"
+              className="inline-flex items-center rounded-md bg-[linear-gradient(180deg,#4479B2_0%,#669DD9_100%)] px-6 py-3 text-sm font-bold text-white shadow-[0px_2px_4px_0px_#00000040] transition-all duration-200 hover:scale-105 hover:shadow-[0px_4px_12px_0px_#4479B280]"
+            >
+              Mulai
+            </Link>
+          </div>
         </div>
 
         <div className="flex justify-start md:justify-end">
