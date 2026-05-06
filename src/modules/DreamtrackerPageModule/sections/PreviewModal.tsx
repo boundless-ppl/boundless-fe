@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import Image from "next/image";
 import { X, Upload } from "lucide-react";
 import { getAuthToken } from "@/features/auth/services/auth.service";
 import type { DreamRequirement } from "@/lib/api-types";
