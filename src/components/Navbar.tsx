@@ -154,7 +154,7 @@ export function Navbar({ className, ...props }: Readonly<React.HTMLAttributes<HT
       )}
       {...props}
     >
-      <div className="px-4 md:px-8 lg:px-16 flex w-full h-16 items-center">
+      <div className="px-4 md:px-4 lg:px-12 flex w-full h-16 items-center">
         <div className="flex w-1/3 justify-start">
           <Link href="/" className="flex items-center">
             <Image
