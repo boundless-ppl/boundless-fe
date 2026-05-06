@@ -219,7 +219,7 @@ export function Navbar({ className, ...props }: Readonly<React.HTMLAttributes<HT
                     </Link>
                     <Link
                       href="/register"
-                      className="bg-[linear-gradient(180deg,#4479B2_0%,#669DD9_100%)] backdrop-blur-sm shadow-[0px_2px_4px_0px_#00000040] px-3 py-2 rounded-md text-sm text-white font-bold"
+                      className="bg-[linear-gradient(180deg,#4479B2_0%,#669DD9_100%)] backdrop-blur-sm shadow-[0px_2px_4px_0px_#00000040] px-3 py-2 rounded-md text-sm text-white font-bold transition-all duration-200 hover:scale-105 hover:shadow-[0px_4px_12px_0px_#4479B280]"
                     >
                       Mulai
                     </Link>
