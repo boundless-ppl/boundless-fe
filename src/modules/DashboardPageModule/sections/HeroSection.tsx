@@ -22,13 +22,11 @@ export const HeroSection = () => {
     const current = PHRASES[phraseIndex % PHRASES.length];
 
     if (!isDeleting && displayed === current) {
-      // Pause after a phrase is fully typed before deleting it.
       const timeout = setTimeout(() => setIsDeleting(true), PAUSE_AFTER_TYPE);
       return () => clearTimeout(timeout);
     }
 
     if (isDeleting && displayed === "") {
-      // Pause once the text is cleared before advancing to the next phrase.
       const timeout = setTimeout(() => {
         setPhraseIndex((i) => (i + 1) % PHRASES.length);
         setIsDeleting(false);
@@ -36,7 +34,6 @@ export const HeroSection = () => {
       return () => clearTimeout(timeout);
     }
 
-    // Type or delete a single character on each tick so the cursor feels steady.
     const timeout = setTimeout(() => {
       setDisplayed(isDeleting ? current.slice(0, displayed.length - 1) : current.slice(0, displayed.length + 1));
     }, isDeleting ? DELETING_SPEED : TYPING_SPEED);
@@ -57,7 +54,7 @@ export const HeroSection = () => {
           {displayed}
           <span aria-hidden="true" className="animate-pulse">|</span>
         </h1>
-        <p className="mt-3 text-base leading-7 text-white/80">
+        <p className="mt-3 text-base leading-7 text-white/100 drop-shadow-lg">
           Temukan universitas impianmu, lacak progres, dan cari beasiswa — semua dalam satu platform. Globalmatch AI, Dreamtracker, dan Scholarship Hub sudah siap untukmu.
         </p>
         <div className="mt-6">
