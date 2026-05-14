@@ -2,7 +2,7 @@ import { Plane } from "lucide-react";
 
 export const HeroSection = () => {
   return (
-    <section className="px-4 pt-16 pb-6 text-center md:px-6 md:pt-14 md:pb-8">
+    <section className="px-4 pt-16 pb-2 text-center md:px-6 md:pt-14 md:pb-2">
       <h1 className="text-4xl font-bold md:text-5xl">
         <span
           className="bg-gradient-to-r from-[#f58a1f] via-[#f9a84d] to-[#fbbf24] bg-clip-text text-transparent"
