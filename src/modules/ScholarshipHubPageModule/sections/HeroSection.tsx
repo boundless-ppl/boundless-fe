@@ -11,8 +11,8 @@ export const HeroSection = () => {
           Fly High with Boundless
         </span>
       </h1>
-      <p className="mx-auto mt-2 max-w-lg text-base text-[#6b7280]">
-        We provide scholarships to help you fly beyond borders and{" "}
+      <p className="mx-auto mt-4 max-w-lg text-base text-[#6b7280]">
+        Find scholarships to help you fly beyond borders and{" "}
         <span className="inline-flex items-center gap-1 font-medium text-[#f58a1f]">
           go global
           <Plane className="h-3.5 w-3.5 -rotate-12" />
