@@ -43,10 +43,10 @@ const MOCK_REQS = [
 
 export const PremiumGate = () => {
   return (
-    <main className="min-h-screen bg-[#faf8f4]">
-      <div className="relative">
+    <main className="bg-[#faf8f4]">
+      <div className="relative min-h-screen overflow-hidden">
         {/* Blur + lock overlay — covers stats + main panel */}
-        <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/60 backdrop-blur-[2px] px-4 py-8 sm:px-6">
+        <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-start pt-40 bg-white/60 backdrop-blur-[2px] px-4 py-8 sm:px-6">
           <div className="mx-4 w-full max-w-xl rounded-3xl border border-[#eadfce] bg-white p-6 sm:p-8 text-center shadow-[0_18px_40px_rgba(31,31,31,0.10)] pointer-events-auto" style={{ maxHeight: "calc(100vh - 2rem)", overflowY: "auto" }}>
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#fff5ea]">
               <Lock className="h-6 w-6 text-[#f58a1f]" />
