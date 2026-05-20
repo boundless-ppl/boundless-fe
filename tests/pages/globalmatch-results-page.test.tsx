@@ -466,6 +466,115 @@ describe("/globalmatch/results/[id] page", () => {
     expect(globalThis.location.reload).toHaveBeenCalledTimes(1);
   });
 
+  it("maps preferred_countries from preferences array", async () => {
+    const setResultMock = vi.fn();
+    const setLoadingMock = vi.fn();
+    const setErrorMock = vi.fn();
+    useStateMock
+      .mockImplementationOnce(() => [null, setResultMock])
+      .mockImplementationOnce(() => [true, setLoadingMock])
+      .mockImplementationOnce(() => [null, setErrorMock]);
+    useEffectMock.mockImplementation((callback: () => void) => {
+      callback();
+    });
+    getSubmissionDetailsMock.mockResolvedValue({
+      submission_id: "submission-123",
+      status: "completed",
+      preferences: [
+        { pref_key: "countries", pref_value: "Germany" },
+        { pref_key: "countries", pref_value: "Australia" },
+        { pref_key: "other", pref_value: "ignored" },
+      ],
+      latest_result: {
+        result_set_id: "result-pref",
+        results: [
+          {
+            rank_no: 1,
+            university_name: "TU Munich",
+            program_name: "Engineering",
+            country: "Germany",
+            fit_score: 90,
+            fit_level: "high",
+            overview: "o",
+            why_this_university: "w",
+            why_this_program: "p",
+            reason_summary: "r",
+            pros: [],
+            cons: [],
+          },
+        ],
+      },
+    });
+
+    const { default: GlobalmatchResultsPage } = await import("@/app/globalmatch/results/[id]/page");
+    renderToStaticMarkup(<GlobalmatchResultsPage />);
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(setResultMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        preferred_countries: ["Germany", "Australia"],
+      })
+    );
+  });
+
+  it("sets failed error message when status is failed", async () => {
+    const setResultMock = vi.fn();
+    const setLoadingMock = vi.fn();
+    const setErrorMock = vi.fn();
+    useStateMock
+      .mockImplementationOnce(() => [null, setResultMock])
+      .mockImplementationOnce(() => [true, setLoadingMock])
+      .mockImplementationOnce(() => [null, setErrorMock]);
+    useEffectMock.mockImplementation((callback: () => void) => {
+      callback();
+    });
+    getSubmissionDetailsMock.mockResolvedValue({
+      submission_id: "submission-123",
+      status: "failed",
+      latest_result: null,
+    });
+
+    const { default: GlobalmatchResultsPage } = await import("@/app/globalmatch/results/[id]/page");
+    renderToStaticMarkup(<GlobalmatchResultsPage />);
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(setResultMock).not.toHaveBeenCalled();
+    expect(setErrorMock).toHaveBeenCalledWith("Proses rekomendasi gagal. Silakan submit ulang.");
+    expect(setLoadingMock).toHaveBeenCalledWith(false);
+  });
+
+  it("breaks and sets not-found error when status is non-processing with no results", async () => {
+    const setResultMock = vi.fn();
+    const setLoadingMock = vi.fn();
+    const setErrorMock = vi.fn();
+    useStateMock
+      .mockImplementationOnce(() => [null, setResultMock])
+      .mockImplementationOnce(() => [true, setLoadingMock])
+      .mockImplementationOnce(() => [null, setErrorMock]);
+    useEffectMock.mockImplementation((callback: () => void) => {
+      callback();
+    });
+    getSubmissionDetailsMock.mockResolvedValue({
+      submission_id: "submission-123",
+      status: "completed",
+      latest_result: {
+        result_set_id: "result-empty",
+        results: [],
+      },
+    });
+
+    const { default: GlobalmatchResultsPage } = await import("@/app/globalmatch/results/[id]/page");
+    renderToStaticMarkup(<GlobalmatchResultsPage />);
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(setResultMock).not.toHaveBeenCalled();
+    expect(setErrorMock).toHaveBeenCalledWith("Hasil rekomendasi tidak ditemukan. Silakan submit ulang.");
+    expect(setLoadingMock).toHaveBeenCalledWith(false);
+  });
+
   it("handles the back action from the error state", async () => {
     setStateSequence(null, false, "Server sedang sibuk");
 
