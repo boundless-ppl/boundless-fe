@@ -575,6 +575,56 @@ describe("/globalmatch/results/[id] page", () => {
     expect(setLoadingMock).toHaveBeenCalledWith(false);
   });
 
+  it("uses production poll settings and delays between attempts when NODE_ENV is not test", async () => {
+    const origNodeEnv = process.env.NODE_ENV;
+    process.env.NODE_ENV = "production";
+    vi.useFakeTimers();
+
+    const setResultMock = vi.fn();
+    const setLoadingMock = vi.fn();
+    const setErrorMock = vi.fn();
+    useStateMock
+      .mockImplementationOnce(() => [null, setResultMock])
+      .mockImplementationOnce(() => [true, setLoadingMock])
+      .mockImplementationOnce(() => [null, setErrorMock]);
+    useEffectMock.mockImplementation((callback: () => void) => {
+      callback();
+    });
+
+    // First attempt: processing with no results → triggers poll delay
+    // Second attempt: failed → exits loop via setError
+    getSubmissionDetailsMock
+      .mockResolvedValueOnce({
+        submission_id: "submission-123",
+        status: "processing",
+        latest_result: null,
+      })
+      .mockResolvedValueOnce({
+        submission_id: "submission-123",
+        status: "failed",
+      });
+
+    const { default: GlobalmatchResultsPage } = await import("@/app/globalmatch/results/[id]/page");
+    renderToStaticMarkup(<GlobalmatchResultsPage />);
+
+    // First getSubmissionDetails resolves → fallbackResult null, status processing → delay starts
+    await Promise.resolve();
+    await Promise.resolve();
+
+    // Advance 3000ms to fire the production poll delay timer
+    await vi.advanceTimersByTimeAsync(3000);
+
+    // Second getSubmissionDetails resolves → status failed → setError
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(setErrorMock).toHaveBeenCalledWith("Proses rekomendasi gagal. Silakan submit ulang.");
+    expect(setLoadingMock).toHaveBeenCalledWith(false);
+
+    process.env.NODE_ENV = origNodeEnv;
+    vi.useRealTimers();
+  });
+
   it("handles the back action from the error state", async () => {
     setStateSequence(null, false, "Server sedang sibuk");
 
@@ -587,5 +637,330 @@ describe("/globalmatch/results/[id] page", () => {
 
     expect(sessionStorage.removeItem).toHaveBeenCalledWith("globalmatch_result_submission-123");
     expect(pushMock).toHaveBeenCalledWith("/globalmatch");
+  });
+
+  it("falls back to empty array when program.pros or program.cons is not an array", async () => {
+    const setResultMock = vi.fn();
+    const setLoadingMock = vi.fn();
+    const setErrorMock = vi.fn();
+    useStateMock
+      .mockImplementationOnce(() => [null, setResultMock])
+      .mockImplementationOnce(() => [true, setLoadingMock])
+      .mockImplementationOnce(() => [null, setErrorMock]);
+    useEffectMock.mockImplementation((callback: () => void) => {
+      callback();
+    });
+    getSubmissionDetailsMock.mockResolvedValue({
+      submission_id: "submission-123",
+      status: "completed",
+      latest_result: {
+        result_set_id: "result-nonarr",
+        results: [
+          {
+            rank_no: 1,
+            university_name: "Test University",
+            program_name: "Test Program",
+            country: "Australia",
+            fit_score: 75,
+            fit_level: "medium",
+            overview: "o",
+            why_this_university: "w",
+            why_this_program: "p",
+            reason_summary: "r",
+            pros: "not-an-array",
+            cons: null,
+          },
+        ],
+      },
+    });
+
+    const { default: GlobalmatchResultsPage } = await import("@/app/globalmatch/results/[id]/page");
+    renderToStaticMarkup(<GlobalmatchResultsPage />);
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(setResultMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        result: expect.objectContaining({
+          student_profile_summary: expect.objectContaining({
+            key_strengths: [],
+            considerations: [],
+          }),
+        }),
+      }),
+    );
+  });
+
+  it("uses fallback messages when reason_summary is absent", async () => {
+    const setResultMock = vi.fn();
+    const setLoadingMock = vi.fn();
+    const setErrorMock = vi.fn();
+    useStateMock
+      .mockImplementationOnce(() => [null, setResultMock])
+      .mockImplementationOnce(() => [true, setLoadingMock])
+      .mockImplementationOnce(() => [null, setErrorMock]);
+    useEffectMock.mockImplementation((callback: () => void) => {
+      callback();
+    });
+    getSubmissionDetailsMock.mockResolvedValue({
+      submission_id: "submission-123",
+      status: "completed",
+      latest_result: {
+        result_set_id: "result-no-summary",
+        results: [
+          {
+            rank_no: 1,
+            university_name: "No Summary University",
+            // program_name intentionally omitted to cover the ?? "studi yang dipilih" fallback
+            country: "Canada",
+            fit_score: 70,
+            fit_level: "medium",
+            overview: "o",
+            why_this_university: "w",
+            why_this_program: "p",
+            // reason_summary and program_name intentionally omitted → undefined
+            pros: [],
+            cons: [],
+          },
+        ],
+      },
+    });
+
+    const { default: GlobalmatchResultsPage } = await import("@/app/globalmatch/results/[id]/page");
+    renderToStaticMarkup(<GlobalmatchResultsPage />);
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(setResultMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        result: expect.objectContaining({
+          student_profile_summary: expect.objectContaining({
+            academic_background: expect.stringContaining("Kamu menunjukkan"),
+          }),
+          selection_reasoning: "Urutan rekomendasi disusun dari skor kecocokan terbaru.",
+        }),
+      }),
+    );
+  });
+
+  it("maps all optional program fields when they are explicitly provided", async () => {
+    const setResultMock = vi.fn();
+    const setLoadingMock = vi.fn();
+    const setErrorMock = vi.fn();
+    useStateMock
+      .mockImplementationOnce(() => [null, setResultMock])
+      .mockImplementationOnce(() => [true, setLoadingMock])
+      .mockImplementationOnce(() => [null, setErrorMock]);
+    useEffectMock.mockImplementation((callback: () => void) => {
+      callback();
+    });
+    getSubmissionDetailsMock.mockResolvedValue({
+      submission_id: "submission-123",
+      status: "completed",
+      latest_result: {
+        result_set_id: "result-opt",
+        results: [
+          {
+            rank_no: 1,
+            source_rec_result_id: "src-rec-1",
+            rec_result_id: "rec-1",
+            admission_id: "adm-1",
+            university_name: "Opt University",
+            program_name: "Opt Program",
+            country: "Japan",
+            fit_score: 80,
+            admission_chance_score: 75,
+            overall_recommendation_score: 82,
+            fit_level: "high",
+            admission_difficulty: "hard",
+            score_breakdown: {
+              academic_fit: 80,
+              preference_match: 78,
+              curriculum_relevance: 82,
+              admission_chance: 75,
+            },
+            preference_reasoning: ["Strong academic background"],
+            match_evidence: ["High GPA match"],
+            scholarship_recommendations: [{ name: "MEXT" }],
+            overview: "o",
+            why_this_university: "w",
+            why_this_program: "p",
+            reason_summary: "Good fit",
+            pros: ["top ranked"],
+            cons: [],
+          },
+        ],
+      },
+    });
+
+    const { default: GlobalmatchResultsPage } = await import("@/app/globalmatch/results/[id]/page");
+    renderToStaticMarkup(<GlobalmatchResultsPage />);
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(setResultMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        result: expect.objectContaining({
+          top_recommendations: expect.arrayContaining([
+            expect.objectContaining({
+              source_rec_result_id: "src-rec-1",
+              admission_chance_score: 75,
+              overall_recommendation_score: 82,
+              admission_difficulty: "hard",
+              preference_reasoning: ["Strong academic background"],
+              match_evidence: ["High GPA match"],
+              scholarship_recommendations: [{ name: "MEXT" }],
+            }),
+          ]),
+        }),
+      }),
+    );
+  });
+
+  it("builds application strategy correctly with two programs", async () => {
+    const setResultMock = vi.fn();
+    const setLoadingMock = vi.fn();
+    const setErrorMock = vi.fn();
+    useStateMock
+      .mockImplementationOnce(() => [null, setResultMock])
+      .mockImplementationOnce(() => [true, setLoadingMock])
+      .mockImplementationOnce(() => [null, setErrorMock]);
+    useEffectMock.mockImplementation((callback: () => void) => {
+      callback();
+    });
+    getSubmissionDetailsMock.mockResolvedValue({
+      submission_id: "submission-123",
+      status: "completed",
+      latest_result: {
+        result_set_id: "result-2progs",
+        results: [
+          {
+            rank_no: 1,
+            university_name: "Alpha University",
+            program_name: "Alpha Program",
+            country: "USA",
+            fit_score: 90,
+            fit_level: "high",
+            overview: "o1",
+            why_this_university: "w1",
+            why_this_program: "p1",
+            reason_summary: "Great fit",
+            pros: [],
+            cons: [],
+          },
+          {
+            rank_no: 2,
+            university_name: "Beta University",
+            program_name: "Beta Program",
+            country: "UK",
+            fit_score: 80,
+            fit_level: "medium",
+            overview: "o2",
+            why_this_university: "w2",
+            why_this_program: "p2",
+            reason_summary: "Good fit",
+            pros: [],
+            cons: [],
+          },
+        ],
+      },
+    });
+
+    const { default: GlobalmatchResultsPage } = await import("@/app/globalmatch/results/[id]/page");
+    renderToStaticMarkup(<GlobalmatchResultsPage />);
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(setResultMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        result: expect.objectContaining({
+          application_strategy: expect.objectContaining({
+            target: "Beta University — Beta Program",
+            balanced_option: "Beta University — Beta Program",
+          }),
+        }),
+      }),
+    );
+  });
+
+  it("builds application strategy correctly with three programs", async () => {
+    const setResultMock = vi.fn();
+    const setLoadingMock = vi.fn();
+    const setErrorMock = vi.fn();
+    useStateMock
+      .mockImplementationOnce(() => [null, setResultMock])
+      .mockImplementationOnce(() => [true, setLoadingMock])
+      .mockImplementationOnce(() => [null, setErrorMock]);
+    useEffectMock.mockImplementation((callback: () => void) => {
+      callback();
+    });
+    getSubmissionDetailsMock.mockResolvedValue({
+      submission_id: "submission-123",
+      status: "completed",
+      latest_result: {
+        result_set_id: "result-3progs",
+        results: [
+          {
+            rank_no: 1,
+            university_name: "Alpha University",
+            program_name: "Alpha Program",
+            country: "USA",
+            fit_score: 90,
+            fit_level: "high",
+            overview: "o1",
+            why_this_university: "w1",
+            why_this_program: "p1",
+            reason_summary: "r1",
+            pros: [],
+            cons: [],
+          },
+          {
+            rank_no: 2,
+            university_name: "Beta University",
+            program_name: "Beta Program",
+            country: "UK",
+            fit_score: 80,
+            fit_level: "medium",
+            overview: "o2",
+            why_this_university: "w2",
+            why_this_program: "p2",
+            reason_summary: "r2",
+            pros: [],
+            cons: [],
+          },
+          {
+            rank_no: 3,
+            university_name: "Gamma University",
+            program_name: "Gamma Program",
+            country: "Germany",
+            fit_score: 70,
+            fit_level: "medium",
+            overview: "o3",
+            why_this_university: "w3",
+            why_this_program: "p3",
+            reason_summary: "r3",
+            pros: [],
+            cons: [],
+          },
+        ],
+      },
+    });
+
+    const { default: GlobalmatchResultsPage } = await import("@/app/globalmatch/results/[id]/page");
+    renderToStaticMarkup(<GlobalmatchResultsPage />);
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(setResultMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        result: expect.objectContaining({
+          application_strategy: {
+            ambitious: "Alpha University — Alpha Program",
+            target: "Beta University — Beta Program",
+            balanced_option: "Gamma University — Gamma Program",
+          },
+        }),
+      }),
+    );
   });
 });
