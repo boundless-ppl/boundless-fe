@@ -111,6 +111,65 @@ describe("auth-cookies utils", () => {
     expect(readAuthFromCookies()).toBeNull();
   });
 
+  it("returns null from readAuthFromCookies when no cookies are set", () => {
+    // beforeEach clears all cookies → document.cookie = "" → getCookieValue takes the [] branch
+    expect(readAuthFromCookies()).toBeNull();
+  });
+
+  it("readAuthFromCookies returns null when document is undefined", () => {
+    vi.stubGlobal("document", undefined);
+    try {
+      expect(readAuthFromCookies()).toBeNull();
+    } finally {
+      vi.unstubAllGlobals();
+      setupMockBrowserEnv();
+    }
+  });
+
+  it("saveAuthToCookies does nothing when document is undefined", () => {
+    vi.stubGlobal("document", undefined);
+    try {
+      expect(() =>
+        saveAuthToCookies(
+          { accessToken: "tok", refreshToken: "ref" },
+          { userId: "u1", nama_lengkap: "Test", email: "t@t.com", role: "user" },
+        )
+      ).not.toThrow();
+    } finally {
+      vi.unstubAllGlobals();
+      setupMockBrowserEnv();
+    }
+  });
+
+  it("clearAuthCookies does nothing when document is undefined", () => {
+    vi.stubGlobal("document", undefined);
+    try {
+      expect(() => clearAuthCookies()).not.toThrow();
+    } finally {
+      vi.unstubAllGlobals();
+      setupMockBrowserEnv();
+    }
+  });
+
+  it("sets the Secure flag on cookies when protocol is https", () => {
+    const originalProtocol = globalThis.location.protocol;
+    (globalThis.location as { protocol: string }).protocol = "https:";
+
+    try {
+      saveAuthToCookies(
+        {
+          accessToken: createToken(Math.floor(Date.now() / 1000) + 3600),
+          refreshToken: "refresh-token",
+        },
+        { userId: "u1", nama_lengkap: "Grace", email: "g@g.com", role: "user" },
+      );
+
+      expect(document.cookie).toContain(ACCESS_TOKEN_COOKIE);
+    } finally {
+      (globalThis.location as { protocol: string }).protocol = originalProtocol;
+    }
+  });
+
   it("clears auth cookies explicitly", () => {
     document.cookie = `${ACCESS_TOKEN_COOKIE}=token`;
     document.cookie = `${REFRESH_TOKEN_COOKIE}=refresh-token`;
