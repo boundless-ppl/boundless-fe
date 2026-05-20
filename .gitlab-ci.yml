@@ -97,6 +97,8 @@ build_and_push_image:
     - export IMAGE_URI="${GAR_REGION}-docker.pkg.dev/${GCP_PROJECT_ID}/${GAR_REPOSITORY}/${CLOUD_RUN_SERVICE}:${CI_COMMIT_SHORT_SHA}"
     - export BUILD_ID="$(gcloud builds submit --project "$GCP_PROJECT_ID" --tag "$IMAGE_URI" --async --format='value(id)' .)"
     - test -n "$BUILD_ID" || (echo "Failed to get Cloud Build ID" && exit 1)
+    - echo "Cloud Build ID: $BUILD_ID"
+    - echo "Cloud Build URL: https://console.cloud.google.com/cloud-build/builds/$BUILD_ID?project=$GCP_PROJECT_ID"
     - |
       while true; do
         BUILD_STATUS="$(gcloud builds describe "$BUILD_ID" --project "$GCP_PROJECT_ID" --format='value(status)')"
@@ -106,6 +108,10 @@ build_and_push_image:
         fi
         if [ "$BUILD_STATUS" = "FAILURE" ] || [ "$BUILD_STATUS" = "INTERNAL_ERROR" ] || [ "$BUILD_STATUS" = "CANCELLED" ] || [ "$BUILD_STATUS" = "TIMEOUT" ] || [ "$BUILD_STATUS" = "EXPIRED" ]; then
           echo "Cloud Build failed with status: $BUILD_STATUS"
+          echo "Build summary:"
+          gcloud builds describe "$BUILD_ID" --project "$GCP_PROJECT_ID" --format='yaml(id,status,createTime,startTime,finishTime,logUrl,images,results)' || true
+          echo "Recent Cloud Build logs:"
+          gcloud builds log --project "$GCP_PROJECT_ID" --stream "$BUILD_ID" 2>&1 | tail -n 200 || true
           exit 1
         fi
         sleep 5
