@@ -598,6 +598,14 @@ export function RecommendationDisplay({
   result,
   preferredCountries = [],
 }: Readonly<RecommendationDisplayProps>) {
+  if (!result.result) {
+    return (
+      <div className="mx-auto max-w-3xl rounded-2xl border border-amber-200 bg-amber-50 p-6 text-amber-900">
+        Hasil rekomendasi belum tersedia. Silakan coba kirim ulang dokumen atau refresh halaman ini dalam beberapa saat.
+      </div>
+    );
+  }
+
   const { student_profile_summary, top_recommendations, application_strategy, final_notes, selection_reasoning } = result.result;
   const strengths = asStringList(student_profile_summary.key_strengths);
   const improvementAreas = asStringList(student_profile_summary.considerations);
