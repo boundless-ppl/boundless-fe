@@ -6,7 +6,8 @@ import { ArrowRight, Globe2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
-import { UploadModal } from "../components/UploadModal/index"; 
+import { UploadModal } from "../components/UploadModal/index";
+import { ExampleOutputSection } from "./ExampleOutputSection";
 
 export const HeroSection = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -86,7 +87,7 @@ export const HeroSection = () => {
               </div>
             </div>
 
-            <Button 
+            <Button
               size="lg"
               onClick={() => setIsModalOpen(true)}
               className={cn(
@@ -104,9 +105,13 @@ export const HeroSection = () => {
         </Card>
       </div>
 
-      <UploadModal 
-        open={isModalOpen} 
-        onOpenChange={setIsModalOpen} 
+      <section className="px-4 md:px-6">
+        <ExampleOutputSection onOpenModal={() => setIsModalOpen(true)} />
+      </section>
+
+      <UploadModal
+        open={isModalOpen}
+        onOpenChange={setIsModalOpen}
       />
     </section>
   );
