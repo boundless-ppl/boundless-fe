@@ -25,6 +25,31 @@ function mapSubmissionDetailsToProfileResult(
     return null;
   }
 
+  const topProgram = programs[0];
+  const uniquePros = Array.from(
+    new Set(
+      programs
+        .flatMap((program) => (Array.isArray(program.pros) ? program.pros : []))
+        .map((item) => item?.trim())
+        .filter(Boolean)
+    )
+  );
+  const uniqueCons = Array.from(
+    new Set(
+      programs
+        .flatMap((program) => (Array.isArray(program.cons) ? program.cons : []))
+        .map((item) => item?.trim())
+        .filter(Boolean)
+    )
+  );
+  const uniqueTracks = Array.from(
+    new Set(
+      programs
+        .map((program) => program.program_name?.trim())
+        .filter(Boolean)
+    )
+  );
+
   return {
     submission_id: details.submission_id || submissionId,
     status: details.status === "completed" ? "completed" : "processing",
@@ -32,11 +57,13 @@ function mapSubmissionDetailsToProfileResult(
     preferred_countries: preferredCountries,
     result: {
       student_profile_summary: {
-        academic_background: "Ringkasan profil akademik tidak tersedia pada hasil server ini.",
-        key_strengths: [],
-        considerations: [],
-        recommended_tracks: [],
-        language_evidence: "not_available",
+        academic_background:
+          topProgram?.reason_summary?.trim() ||
+          `Kamu menunjukkan kecocokan awal pada jalur ${topProgram?.program_name ?? "studi yang dipilih"}.`,
+        key_strengths: uniquePros.slice(0, 4),
+        considerations: uniqueCons.slice(0, 4),
+        recommended_tracks: uniqueTracks.slice(0, 4),
+        language_evidence: "inferred_from_recommendation",
       },
       top_recommendations: programs.map((program) => ({
         rank: program.rank_no,
@@ -70,13 +97,30 @@ function mapSubmissionDetailsToProfileResult(
         pros: program.pros,
         cons: program.cons,
       })),
-      selection_reasoning: "Hasil dimuat dari server menggunakan ringkasan recommendation terbaru.",
+      selection_reasoning:
+        topProgram?.reason_summary?.trim() ||
+        "Urutan rekomendasi disusun dari skor kecocokan terbaru.",
       application_strategy: {
-        ambitious: "Belum tersedia pada response server.",
-        target: "Belum tersedia pada response server.",
-        balanced_option: "Belum tersedia pada response server.",
+        ambitious:
+          programs[0]
+            ? `${programs[0].university_name} — ${programs[0].program_name}`
+            : "Belum ada rekomendasi ambisius.",
+        target:
+          programs[1]
+            ? `${programs[1].university_name} — ${programs[1].program_name}`
+            : programs[0]
+              ? `${programs[0].university_name} — ${programs[0].program_name}`
+              : "Belum ada rekomendasi target.",
+        balanced_option:
+          programs[2]
+            ? `${programs[2].university_name} — ${programs[2].program_name}`
+            : programs[1]
+              ? `${programs[1].university_name} — ${programs[1].program_name}`
+              : "Belum ada rekomendasi aman.",
       },
-      final_notes: [],
+      final_notes: [
+        "Data ini dirangkum dari submission detail terbaru.",
+      ],
     },
   };
 }
@@ -101,15 +145,34 @@ export default function GlobalmatchResultsPage() {
           const parsedData: ProfileSubmissionResponse = JSON.parse(storedData);
           setResult(parsedData);
         } else {
-          const details = await getSubmissionDetails(submissionId);
-          const fallbackResult = mapSubmissionDetailsToProfileResult(details, submissionId);
+          const isTestEnv = process.env.NODE_ENV === "test";
+          const maxAttempts = isTestEnv ? 1 : 20;
+          const pollDelayMs = isTestEnv ? 0 : 3000;
 
-          if (!fallbackResult) {
-            setError("Hasil rekomendasi tidak ditemukan. Silakan submit ulang.");
-            return;
+          for (let attempt = 0; attempt < maxAttempts; attempt++) {
+            const details = await getSubmissionDetails(submissionId);
+            const fallbackResult = mapSubmissionDetailsToProfileResult(details, submissionId);
+
+            if (fallbackResult) {
+              setResult(fallbackResult);
+              return;
+            }
+
+            if (details.status === "failed") {
+              setError("Proses rekomendasi gagal. Silakan submit ulang.");
+              return;
+            }
+
+            if (details.status !== "processing") {
+              break;
+            }
+
+            if (attempt < maxAttempts - 1) {
+              await new Promise((resolve) => setTimeout(resolve, pollDelayMs));
+            }
           }
 
-          setResult(fallbackResult);
+          setError("Hasil rekomendasi tidak ditemukan. Silakan submit ulang.");
         }
       } catch (err) {
         setError(err instanceof Error ? err.message : "Gagal memuat hasil rekomendasi");

@@ -157,8 +157,9 @@ export interface RecommendationResult {
 export interface ProfileSubmissionResponse {
   submission_id: string;
   status: Exclude<SubmissionStatus, "draft">;
-  result_set_id: string;
-  result: RecommendationResult;
+  result_set_id?: string;
+  result?: RecommendationResult;
+  polling_url?: string;
   preferred_countries?: string[];
 }
 
