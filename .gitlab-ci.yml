@@ -97,8 +97,9 @@ build_and_push_image:
     - export IMAGE_URI="${GAR_REGION}-docker.pkg.dev/${GCP_PROJECT_ID}/${GAR_REPOSITORY}/${CLOUD_RUN_SERVICE}:${CI_COMMIT_SHORT_SHA}"
     - export BUILD_ID="$(gcloud builds submit --project "$GCP_PROJECT_ID" --tag "$IMAGE_URI" --async --format='value(id)' .)"
     - test -n "$BUILD_ID" || (echo "Failed to get Cloud Build ID" && exit 1)
-    - echo "Cloud Build ID: $BUILD_ID"
-    - echo "Cloud Build URL: https://console.cloud.google.com/cloud-build/builds/$BUILD_ID?project=$GCP_PROJECT_ID"
+    - |
+      echo "Cloud Build ID: $BUILD_ID"
+      echo "Cloud Build URL: https://console.cloud.google.com/cloud-build/builds/$BUILD_ID?project=$GCP_PROJECT_ID"
     - |
       echo "Cloud Build ID: $BUILD_ID"
       echo "Cloud Build URL: https://console.cloud.google.com/cloud-build/builds/$BUILD_ID?project=$GCP_PROJECT_ID"
