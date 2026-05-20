@@ -126,6 +126,60 @@ describe("payment.service", () => {
       expect(result.data).toBeNull();
       expect(result.error).toBe("Network error. Please try again.");
     });
+
+    it("falls back to HTTP status text when non-JSON body is returned on non-ok response (line 16 false branch)", async () => {
+      fetchMock.mockResolvedValue({
+        ok: false,
+        status: 503,
+        statusText: "Service Unavailable",
+        headers: { get: () => "text/html" },
+        json: vi.fn(),
+      });
+
+      const { getSubscriptionPackages } = await import(
+        "@/features/payment/services/payment.service"
+      );
+      const result = await getSubscriptionPackages();
+
+      expect(result.data).toBeNull();
+      expect(result.error).toBe("HTTP 503: Service Unavailable");
+    });
+
+    it("treats null content-type header as non-JSON and returns unexpected response error (line 30 ?? branch)", async () => {
+      fetchMock.mockResolvedValue({
+        ok: true,
+        status: 200,
+        statusText: "OK",
+        headers: { get: () => null },
+        json: vi.fn(),
+      });
+
+      const { getSubscriptionPackages } = await import(
+        "@/features/payment/services/payment.service"
+      );
+      const result = await getSubscriptionPackages();
+
+      expect(result.data).toBeNull();
+      expect(result.error).toBe("Server returned an unexpected response.");
+    });
+
+    it("returns unexpected response error when JSON parsing throws (line 38 catch branch)", async () => {
+      fetchMock.mockResolvedValue({
+        ok: true,
+        status: 200,
+        statusText: "OK",
+        headers: { get: () => "application/json" },
+        json: vi.fn().mockRejectedValue(new Error("Unexpected token")),
+      });
+
+      const { getSubscriptionPackages } = await import(
+        "@/features/payment/services/payment.service"
+      );
+      const result = await getSubscriptionPackages();
+
+      expect(result.data).toBeNull();
+      expect(result.error).toBe("Server returned an unexpected response.");
+    });
   });
 
   // ── createPayment ──────────────────────────────────────────────────────────
