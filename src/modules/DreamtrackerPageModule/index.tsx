@@ -53,7 +53,7 @@ export const DreamtrackerPageModule = () => {
       const [summaryResult, groupedResult] = await Promise.allSettled([
         fetchSummary(),
         fetchGrouped({
-          include_default_detail: !selectedTrackerId,
+          include_default_detail: true,
           selected_dream_tracker_id: selectedTrackerId ?? undefined,
         }),
       ]);
@@ -68,7 +68,13 @@ export const DreamtrackerPageModule = () => {
         const g = groupedResult.value;
         setGrouped(g);
 
-        if (selectedTrackerId) {
+        if (g.default_detail) {
+          if (selectedView === "funding" && selectedFundingId) {
+            setActiveView({ type: "funding", fundingId: selectedFundingId, tracker: g.default_detail });
+          } else {
+            setActiveView({ type: "university", tracker: g.default_detail });
+          }
+        } else if (selectedTrackerId) {
           try {
             const detail = await fetchTrackerById(selectedTrackerId);
             if (selectedView === "funding" && selectedFundingId) {
@@ -79,18 +85,12 @@ export const DreamtrackerPageModule = () => {
           } catch {
             // fall back to backend defaults when the requested tracker is unavailable
           }
-        }
-
-        if (!selectedTrackerId) {
-          if (g.default_detail) {
-            setActiveView({ type: "university", tracker: g.default_detail });
-          } else if (g.default_selected_dream_tracker_id) {
-            try {
-              const detail = await fetchTrackerById(g.default_selected_dream_tracker_id);
-              setActiveView({ type: "university", tracker: detail });
-            } catch {
-              // no default detail available
-            }
+        } else if (g.default_selected_dream_tracker_id) {
+          try {
+            const detail = await fetchTrackerById(g.default_selected_dream_tracker_id);
+            setActiveView({ type: "university", tracker: detail });
+          } catch {
+            // no default detail available
           }
         }
       }
