@@ -170,6 +170,37 @@ describe("scholarship.service", () => {
 
       expect(result.data).toHaveLength(3);
     });
+
+    it("omits Authorization header when document is undefined (line 23 SSR branch)", async () => {
+      fetchMock.mockResolvedValue(jsonResponse({ data: [], total: 0, page: 1, page_size: 12, total_pages: 0 }));
+      vi.stubGlobal("document", undefined);
+
+      try {
+        const { getScholarships } = await import(
+          "@/features/scholarshiphub/services/scholarship.service"
+        );
+        await getScholarships();
+
+        const headers = fetchMock.mock.calls[0][1].headers as Record<string, string>;
+        expect(headers["Authorization"]).toBeUndefined();
+        expect(headers["Content-Type"]).toBe("application/json");
+      } finally {
+        setupMockBrowserEnv();
+      }
+    });
+
+    it("includes Authorization header when access_token cookie is present (lines 25 and 28 true branches)", async () => {
+      document.cookie = "access_token=test-bearer-token";
+      fetchMock.mockResolvedValue(jsonResponse({ data: [], total: 0, page: 1, page_size: 12, total_pages: 0 }));
+
+      const { getScholarships } = await import(
+        "@/features/scholarshiphub/services/scholarship.service"
+      );
+      await getScholarships();
+
+      const headers = fetchMock.mock.calls[0][1].headers as Record<string, string>;
+      expect(headers["Authorization"]).toBe("Bearer test-bearer-token");
+    });
   });
 
   // ── getMockScholarships (via fallback) ─────────────────────────────────────
