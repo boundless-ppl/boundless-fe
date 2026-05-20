@@ -28,6 +28,12 @@ vi.mock("@/components/Navbar", () => ({
   Navbar: () => <nav>navbar</nav>,
 }));
 
+vi.mock("@/components/AuthHydrationGate", () => ({
+  AuthHydrationGate: ({ children }: { children: React.ReactNode }) => (
+    <>{children}</>
+  ),
+}));
+
 describe("app layout", () => {
   it("renders the root layout shell and metadata", async () => {
     const { default: RootLayout, metadata } = await import("@/app/layout");
