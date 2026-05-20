@@ -1,6 +1,6 @@
 "use client";
 
-import { Search, SlidersHorizontal, X } from "lucide-react";
+import { ChevronDown, Search, SlidersHorizontal, X } from "lucide-react";
 import type { ScholarshipFilters } from "../types";
 import { NEGARA_OPTIONS, TIPE_PEMBIAYAAN_OPTIONS } from "../types";
 
@@ -37,32 +37,38 @@ export const SearchFilterSection = ({ filters, onFilterChange, totalResults, isL
         {/* Filter tipe pembiayaan */}
         <div className="flex items-center gap-2">
           <SlidersHorizontal className="h-4 w-4 shrink-0 text-gray-400" />
-          <select
-            value={filters.tipe_pembiayaan}
-            onChange={(e) => onFilterChange({ ...filters, tipe_pembiayaan: e.target.value })}
-            className="rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-700 focus:border-[#f58a1f] focus:outline-none focus:ring-2 focus:ring-orange-100"
-          >
-            <option value="">Semua Tipe</option>
-            {TIPE_PEMBIAYAAN_OPTIONS.map((tipe) => (
-              <option key={tipe} value={tipe}>
-                {tipe}
-              </option>
-            ))}
-          </select>
+          <div className="relative">
+            <select
+              value={filters.tipe_pembiayaan}
+              onChange={(e) => onFilterChange({ ...filters, tipe_pembiayaan: e.target.value })}
+              className="appearance-none rounded-xl border border-gray-200 bg-white pl-3 pr-8 py-2.5 text-sm text-gray-700 focus:border-[#f58a1f] focus:outline-none focus:ring-2 focus:ring-orange-100"
+            >
+              <option value="">Semua Tipe</option>
+              {TIPE_PEMBIAYAAN_OPTIONS.map((tipe) => (
+                <option key={tipe} value={tipe}>
+                  {tipe}
+                </option>
+              ))}
+            </select>
+            <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+          </div>
 
           {/* Filter negara */}
-          <select
-            value={filters.negara}
-            onChange={(e) => onFilterChange({ ...filters, negara: e.target.value })}
-            className="rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-700 focus:border-[#f58a1f] focus:outline-none focus:ring-2 focus:ring-orange-100"
-          >
-            <option value="">Semua Negara</option>
-            {NEGARA_OPTIONS.map((negara) => (
-              <option key={negara} value={negara}>
-                {negara}
-              </option>
-            ))}
-          </select>
+          <div className="relative">
+            <select
+              value={filters.negara}
+              onChange={(e) => onFilterChange({ ...filters, negara: e.target.value })}
+              className="appearance-none rounded-xl border border-gray-200 bg-white pl-3 pr-8 py-2.5 text-sm text-gray-700 focus:border-[#f58a1f] focus:outline-none focus:ring-2 focus:ring-orange-100"
+            >
+              <option value="">Semua Negara</option>
+              {NEGARA_OPTIONS.map((negara) => (
+                <option key={negara} value={negara}>
+                  {negara}
+                </option>
+              ))}
+            </select>
+            <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+          </div>
         </div>
       </div>
 

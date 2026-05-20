@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback } from "react";
 import { BookOpen } from "lucide-react";
+import { HeroSection } from "./sections/HeroSection";
 import { ScholarshipCard } from "./sections/ScholarshipCard";
 import { SearchFilterSection } from "./sections/SearchFilterSection";
 import { PaginationControls } from "./sections/PaginationControls";
@@ -64,6 +65,7 @@ export const ScholarshipHubPageModule = () => {
 
   return (
     <main className="min-h-screen bg-[#faf8f4]">
+      <HeroSection />
 
       <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
         {/* Search & Filter */}
