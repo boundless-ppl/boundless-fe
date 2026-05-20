@@ -15,11 +15,7 @@ export const HeroSection = () => {
   const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
-    if (PHRASES.length === 0) {
-      return;
-    }
-
-    const current = PHRASES[phraseIndex % PHRASES.length];
+    const current = PHRASES[phraseIndex];
 
     if (!isDeleting && displayed === current) {
       // Pause after a phrase is fully typed before deleting it.
@@ -57,7 +53,7 @@ export const HeroSection = () => {
           {displayed}
           <span aria-hidden="true" className="animate-pulse">|</span>
         </h1>
-        <p className="mt-3 text-base leading-7 text-white/80">
+        <p className="mt-3 text-base leading-7 text-white/100 drop-shadow-lg">
           Temukan universitas impianmu, lacak progres, dan cari beasiswa — semua dalam satu platform. Globalmatch AI, Dreamtracker, dan Scholarship Hub sudah siap untukmu.
         </p>
         <div className="mt-6">

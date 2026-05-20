@@ -154,7 +154,7 @@ export function Navbar({ className, ...props }: Readonly<React.HTMLAttributes<HT
       )}
       {...props}
     >
-      <div className="px-4 md:px-8 lg:px-16 flex w-full h-16 items-center">
+      <div className="px-4 md:px-4 lg:px-12 flex w-full h-16 items-center">
         <div className="flex w-1/3 justify-start">
           <Link href="/" className="flex items-center">
             <Image
@@ -210,9 +210,20 @@ export function Navbar({ className, ...props }: Readonly<React.HTMLAttributes<HT
             ) : (
               <>
                 {(!isMounted || !isAuthenticated) && (
-                  <button className="bg-[linear-gradient(180deg,#4479B2_0%,#669DD9_100%)] backdrop-blur-sm shadow-[0px_2px_4px_0px_#00000040] px-3 py-2 rounded-md text-white font-bold">
-                    <Link href="/register">Mulai</Link>
-                  </button>
+                  <>
+                    <Link
+                      href="/login"
+                      className="px-3 py-2 rounded-md text-sm font-bold text-[#4479B2] border border-[#4479B2] hover:bg-[#edf4ff] transition-colors"
+                    >
+                      Masuk
+                    </Link>
+                    <Link
+                      href="/register"
+                      className="bg-[linear-gradient(180deg,#4479B2_0%,#669DD9_100%)] backdrop-blur-sm shadow-[0px_2px_4px_0px_#00000040] px-3 py-2 rounded-md text-sm text-white font-bold transition-all duration-200 hover:scale-105 hover:shadow-[0px_4px_12px_0px_#4479B280]"
+                    >
+                      Mulai
+                    </Link>
+                  </>
                 )}
 
                 {isMounted && isAuthenticated && (
@@ -329,11 +340,18 @@ export function Navbar({ className, ...props }: Readonly<React.HTMLAttributes<HT
 
             <div className="border-t pt-4">
               {(!isMounted || !isAuthenticated) && (
-                <Link href="/register" onClick={() => setIsOpen(false)}>
-                  <button className="w-full bg-[linear-gradient(180deg,#4479B2_0%,#669DD9_100%)] backdrop-blur-sm shadow-[0px_2px_4px_0px_#00000040] px-3 py-2 rounded-md text-white font-bold">
-                    Mulai
-                  </button>
-                </Link>
+                <div className="flex flex-col gap-2">
+                  <Link href="/login" onClick={() => setIsOpen(false)}>
+                    <button className="w-full px-3 py-2 rounded-md font-bold text-[#4479B2] border border-[#4479B2] hover:bg-[#edf4ff] transition-colors">
+                      Masuk
+                    </button>
+                  </Link>
+                  <Link href="/register" onClick={() => setIsOpen(false)}>
+                    <button className="w-full bg-[linear-gradient(180deg,#4479B2_0%,#669DD9_100%)] backdrop-blur-sm shadow-[0px_2px_4px_0px_#00000040] px-3 py-2 rounded-md text-white font-bold">
+                      Mulai
+                    </button>
+                  </Link>
+                </div>
               )}
 
               {isMounted && isAuthenticated && (
