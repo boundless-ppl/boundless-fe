@@ -165,7 +165,7 @@ export const UniversityDetail = ({ tracker, onSelectFunding, onAddFunding, onUpl
             <div>
               <p className="text-sm font-semibold text-gray-800">Submit Application</p>
               <p className="text-xs text-gray-400 mt-0.5">
-                Fitur <span className="font-medium text-gray-500">Auto-Fill</span> akan segera hadir untuk membantu kamu mengisi form pendaftaran secara otomatis.
+                Isi form pendaftaran langsung di website resmi penyelenggara.
               </p>
             </div>
           </div>
@@ -182,7 +182,7 @@ export const UniversityDetail = ({ tracker, onSelectFunding, onAddFunding, onUpl
             <button
               disabled
               className="shrink-0 rounded-xl bg-gray-100 px-5 py-2.5 text-sm font-semibold text-gray-400 cursor-not-allowed"
-              title="Fitur Auto-Fill akan segera hadir"
+              title="Fitur ini akan segera hadir"
             >
               Submit Application
             </button>
