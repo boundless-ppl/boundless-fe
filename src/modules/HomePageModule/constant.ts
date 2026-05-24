@@ -88,6 +88,5 @@ export const FEATURES_NEW = [
 export const PLAN_FEATURES = [
   "GlobalMatch AI tanpa batas",
   "Dashboard verifikasi dokumen",
-  "Pengisian formulir universitas massal",
   "Akses semua fitur baru",
 ];
