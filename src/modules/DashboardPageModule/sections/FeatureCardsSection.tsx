@@ -46,11 +46,11 @@ export const FeatureCardsSection = () => {
         <div className="flex items-start justify-between">
           <div>
             <p className="text-sm font-medium text-[#6b7280]">Segera hadir</p>
-            <h2 className="mt-2 text-xl font-semibold text-[#1f2937]">Autofill Extension</h2>
+            <h2 className="mt-2 text-xl font-semibold text-[#1f2937]">Program Hub</h2>
           </div>
         </div>
         <p className="mt-2 text-sm leading-6 text-[#6b7280]">
-          Isi formulir pendaftaran universitas secara otomatis berdasarkan data yang sudah kamu kumpulkan di sini.
+          Temukan dan eksplorasi program studi dari universitas terkemuka di seluruh dunia dalam satu tempat.
         </p>
       </div>
     </section>
