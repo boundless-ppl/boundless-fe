@@ -6,6 +6,10 @@ type Props = {
   scholarship: Scholarship;
 };
 
+function formatAbsoluteDate(date: Date) {
+  return date.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
+}
+
 function getDeadlineStatus(deadline: string): {
   label: string;
   bg: string;
@@ -15,10 +19,11 @@ function getDeadlineStatus(deadline: string): {
   const today = new Date();
   const deadlineDate = new Date(deadline);
   const daysLeft = Math.ceil((deadlineDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+  const absoluteDate = formatAbsoluteDate(deadlineDate);
 
   if (daysLeft <= 14) {
     return {
-      label: `${daysLeft} hari lagi`,
+      label: `${daysLeft} hari lagi · ${absoluteDate}`,
       bg: "bg-red-50",
       text: "text-red-600",
       border: "border-red-200",
@@ -26,18 +31,29 @@ function getDeadlineStatus(deadline: string): {
   }
   if (daysLeft <= 60) {
     return {
-      label: `${daysLeft} hari lagi`,
+      label: `${daysLeft} hari lagi · ${absoluteDate}`,
       bg: "bg-amber-50",
       text: "text-amber-600",
       border: "border-amber-200",
     };
   }
   return {
-    label: deadlineDate.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }),
+    label: absoluteDate,
     bg: "bg-green-50",
     text: "text-green-600",
     border: "border-green-200",
   };
+}
+
+function getTipeBadge(tipe: string): { bg: string; text: string; border: string } {
+  const normalized = tipe.toLowerCase();
+  if (normalized === "penuh") {
+    return { bg: "bg-green-50", text: "text-green-700", border: "border-green-200" };
+  }
+  if (normalized === "parsial") {
+    return { bg: "bg-amber-50", text: "text-amber-700", border: "border-amber-200" };
+  }
+  return { bg: "bg-orange-50", text: "text-orange-700", border: "border-orange-200" };
 }
 
 function normalizeExternalUrl(value?: string): string | null {
@@ -62,11 +78,14 @@ export const ScholarshipCard = ({ scholarship }: Props) => {
     <div className="group flex flex-col rounded-2xl border border-gray-100 bg-white p-5 shadow-sm transition-all hover:border-orange-200 hover:shadow-[0_8px_24px_rgba(245,138,31,0.08)]">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
-          {scholarship.tipe_pembiayaan && (
-            <span className="mb-2 inline-block rounded-full border border-orange-200 bg-orange-50 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-orange-700">
-              {scholarship.tipe_pembiayaan}
-            </span>
-          )}
+          {scholarship.tipe_pembiayaan && (() => {
+            const tipeBadge = getTipeBadge(scholarship.tipe_pembiayaan);
+            return (
+              <span className={`mb-2 inline-block rounded-full border px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider ${tipeBadge.bg} ${tipeBadge.text} ${tipeBadge.border}`}>
+                {scholarship.tipe_pembiayaan}
+              </span>
+            );
+          })()}
           <h3 className="text-base font-bold leading-snug text-gray-900 group-hover:text-[#f58a1f] transition-colors line-clamp-2">
             {scholarship.nama}
           </h3>
