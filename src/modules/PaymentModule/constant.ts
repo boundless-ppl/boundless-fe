@@ -3,7 +3,6 @@ import type { PaymentPlanId } from "@/features/payment/types/payment-form.types"
 export const PAYMENT_BENEFITS = [
   "GlobalMatch AI tanpa batas",
   "Dashboard verifikasi dokumen",
-  "Pengisian formulir universitas massal",
   "Akses semua fitur baru",
 ];
 
