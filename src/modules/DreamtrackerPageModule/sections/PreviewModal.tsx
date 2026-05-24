@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import Image from "next/image";
 import { X, Upload } from "lucide-react";
 import { getAuthToken } from "@/features/auth/services/auth.service";
 import type { DreamRequirement } from "@/lib/api-types";
@@ -133,9 +132,6 @@ export const PreviewModal = ({ req, onClose, onReupload }: Props) => {
               height={1600}
               unoptimized
               className="w-full h-auto rounded-xl object-contain"
-              width={800}
-              height={600}
-              unoptimized
             />
           ) : null}
 
