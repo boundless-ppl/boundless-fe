@@ -7,7 +7,7 @@ const FEATURE_LINKS: Record<string, string> = {
   "Scholarship Hub": "/scholarship",
   "Globalmatch AI": "/globalmatch",
   Dreamtracker: "/dreamtracker",
-  "Auto-Fill": "/register",
+  "Program Hub": "/program",
 };
 
 export const ProductValuesSection = () => {
@@ -35,8 +35,8 @@ export const ProductValuesSection = () => {
               title={feature.title}
               description={feature.description}
               icon={feature.icon}
-              href={feature.title === "Auto-Fill" ? undefined : FEATURE_LINKS[feature.title] ?? "/register"}
-              ctaLabel={feature.title === "Auto-Fill" ? "Coming soon" : undefined}
+              href={feature.title === "Program Hub" ? undefined : FEATURE_LINKS[feature.title] ?? "/register"}
+              ctaLabel={feature.title === "Program Hub" ? "Coming soon" : undefined}
             />
           ))}
         </div>

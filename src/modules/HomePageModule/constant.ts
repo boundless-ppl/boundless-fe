@@ -1,4 +1,4 @@
-import { GraduationCap, Sparkles, Target, Zap } from "lucide-react";
+import { GraduationCap, LayoutGrid, Sparkles, Target } from "lucide-react";
 
 export type FeatureStatus = 'in-development' | 'coming-soon' | 'live';
 
@@ -23,9 +23,9 @@ export const FEATURES = [
       icon: Target
     },
     {
-      title: "Auto-Fill",
-      description: "Hemat waktu dengan mengisi formulir pendaftaran secara otomatis menggunakan data profil yang telah tersimpan.",
-      icon: Zap
+      title: "Program Hub",
+      description: "Temukan dan eksplorasi program studi dari universitas terkemuka di seluruh dunia dalam satu platform.",
+      icon: LayoutGrid
     }
   ];
 
@@ -55,10 +55,10 @@ export const FEATURE_STEPS = [
     status: "live" as FeatureStatus
   },
   {
-    title: "Auto-Fill",
-    description: "Save time by automatically populating application forms with your stored profile data. Apply to multiple scholarships faster.",
-    bgColor: "bg-orange-600",
-    accentColor: "border-orange-500",
+    title: "Program Hub",
+    description: "Discover and explore academic programs from top universities worldwide, all in one place.",
+    bgColor: "bg-teal-600",
+    accentColor: "border-teal-500",
     illustration: "/BONBON_AI.jpg",
     status: "coming-soon" as FeatureStatus
   }
@@ -78,17 +78,16 @@ export const FEATURES_NEW = [
     featureKey: "dreamtracker"
   },
   {
-    title: "Pengisian Formulir Universitas Massal",
-    description: "Isi formulir aplikasi ke banyak universitas sekaligus. Hemat waktu berjam-jam.",
+    title: "Program Hub",
+    description: "Jelajahi program studi dari universitas terkemuka di seluruh dunia dalam satu tempat.",
     status: "coming-soon" as FeatureStatus,
-    featureKey: "auto-fill"
+    featureKey: "program-hub"
   },
 ];
 
 export const PLAN_FEATURES = [
   "GlobalMatch AI tanpa batas",
   "Dashboard verifikasi dokumen",
-  "Pengisian formulir universitas massal",
   "Akses semua fitur baru",
 ];
 
