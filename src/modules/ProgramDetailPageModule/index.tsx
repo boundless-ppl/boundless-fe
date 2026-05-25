@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Loader2 } from "lucide-react";
 import { getProgramById } from "@/features/programhub/services/program.service";
 import type { ProgramDetail } from "@/lib/api-types";
+import { useAuth } from "@/lib/auth-context";
 import { ProgramDetailHeader } from "./sections/ProgramDetailHeader";
 import { ProgramDetailSections } from "./sections/ProgramDetailSections";
 
@@ -13,6 +14,7 @@ type Props = {
 };
 
 export const ProgramDetailPageModule = ({ programId }: Props) => {
+  const { isAuthenticated, isLoading: isAuthLoading } = useAuth();
   const [program, setProgram] = useState<ProgramDetail | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isNotFound, setIsNotFound] = useState(false);
@@ -94,7 +96,7 @@ export const ProgramDetailPageModule = ({ programId }: Props) => {
     <main className="min-h-screen bg-[#faf8f4]">
       <div className="mx-auto max-w-4xl space-y-4 px-4 py-8 sm:px-6 lg:px-8">
         <ProgramDetailHeader program={program} />
-        <ProgramDetailSections program={program} />
+        <ProgramDetailSections program={program} isLocked={isAuthLoading || !isAuthenticated} />
       </div>
     </main>
   );

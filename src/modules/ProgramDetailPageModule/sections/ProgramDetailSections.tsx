@@ -1,8 +1,10 @@
 import { CalendarDays, CheckCircle2, Gift, Globe2, Link2, ListChecks } from "lucide-react";
 import type { ProgramDetail } from "@/lib/api-types";
+import { LoginToUnlockOverlay } from "@/components/LoginToUnlockOverlay";
 
 type Props = {
   program: ProgramDetail;
+  isLocked?: boolean;
 };
 
 function formatDate(value: string) {
@@ -29,7 +31,7 @@ function uniq(values: string[]) {
   return Array.from(new Set(values.filter(Boolean)));
 }
 
-export const ProgramDetailSections = ({ program }: Props) => {
+export const ProgramDetailSections = ({ program, isLocked = false }: Props) => {
   const requirements = uniq(program.funding.flatMap((funding) => funding.persyaratan ?? []));
   const benefits = uniq(program.funding.flatMap((funding) => funding.benefit ?? []));
   const universityUrl = normalizeExternalUrl(program.universitas.website);
@@ -85,50 +87,56 @@ export const ProgramDetailSections = ({ program }: Props) => {
         )}
       </section>
 
-      <section className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
-        <div className="mb-4 flex items-center gap-2">
-          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-50">
-            <ListChecks className="h-4 w-4 text-blue-500" />
+      <section className="relative overflow-hidden rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
+        {isLocked && <LoginToUnlockOverlay />}
+        <div className={isLocked ? "pointer-events-none select-none blur-[6px]" : ""}>
+          <div className="mb-4 flex items-center gap-2">
+            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-50">
+              <ListChecks className="h-4 w-4 text-blue-500" />
+            </div>
+            <p className="text-xs font-semibold uppercase tracking-widest text-gray-400">Requirements</p>
           </div>
-          <p className="text-xs font-semibold uppercase tracking-widest text-gray-400">Requirements</p>
-        </div>
 
-        {requirements.length === 0 ? (
-          <p className="text-sm text-slate-600">Persyaratan belum tersedia.</p>
-        ) : (
-          <ul className="space-y-2.5">
-            {requirements.map((item, index) => (
-              <li key={`${item}-${index}`} className="flex items-start gap-3">
-                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-50 text-[10px] font-bold text-blue-500">
-                  {index + 1}
-                </span>
-                <span className="text-sm leading-6 text-slate-600">{item}</span>
-              </li>
-            ))}
-          </ul>
-        )}
+          {requirements.length === 0 ? (
+            <p className="text-sm text-slate-600">Persyaratan belum tersedia.</p>
+          ) : (
+            <ul className="space-y-2.5">
+              {requirements.map((item, index) => (
+                <li key={`${item}-${index}`} className="flex items-start gap-3">
+                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-50 text-[10px] font-bold text-blue-500">
+                    {index + 1}
+                  </span>
+                  <span className="text-sm leading-6 text-slate-600">{item}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       </section>
 
-      <section className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
-        <div className="mb-4 flex items-center gap-2">
-          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-green-50">
-            <Gift className="h-4 w-4 text-green-500" />
+      <section className="relative overflow-hidden rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
+        {isLocked && <LoginToUnlockOverlay />}
+        <div className={isLocked ? "pointer-events-none select-none blur-[6px]" : ""}>
+          <div className="mb-4 flex items-center gap-2">
+            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-green-50">
+              <Gift className="h-4 w-4 text-green-500" />
+            </div>
+            <p className="text-xs font-semibold uppercase tracking-widest text-gray-400">Benefits</p>
           </div>
-          <p className="text-xs font-semibold uppercase tracking-widest text-gray-400">Benefits</p>
-        </div>
 
-        {benefits.length === 0 ? (
-          <p className="text-sm text-slate-600">Benefit belum tersedia.</p>
-        ) : (
-          <ul className="space-y-2.5">
-            {benefits.map((item, index) => (
-              <li key={`${item}-${index}`} className="flex items-start gap-3">
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-green-500" />
-                <span className="text-sm leading-6 text-slate-600">{item}</span>
-              </li>
-            ))}
-          </ul>
-        )}
+          {benefits.length === 0 ? (
+            <p className="text-sm text-slate-600">Benefit belum tersedia.</p>
+          ) : (
+            <ul className="space-y-2.5">
+              {benefits.map((item, index) => (
+                <li key={`${item}-${index}`} className="flex items-start gap-3">
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-green-500" />
+                  <span className="text-sm leading-6 text-slate-600">{item}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       </section>
 
       <section className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
