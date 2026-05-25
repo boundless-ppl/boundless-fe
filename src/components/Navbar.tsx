@@ -118,6 +118,12 @@ export function Navbar({ className, ...props }: Readonly<React.HTMLAttributes<HT
 
     return !link.loggedIn || (isMounted && isAuthenticated)
   }
+  const isActive = (href?: string) => {
+    if (!href) return false
+    if (href === "/") return pathname === "/"
+    return pathname === href || pathname.startsWith(`${href}/`)
+  }
+
   const renderNavItem = (link: NavLink) => {
     if (!canShowLink(link)) {
       return null
@@ -136,11 +142,16 @@ export function Navbar({ className, ...props }: Readonly<React.HTMLAttributes<HT
       )
     }
 
+    const active = isActive(link.href)
+
     return (
       <Link
         key={link.href}
         href={link.href!}
-        className="text-black transition-colors hover:text-foreground/80"
+        className={cn(
+          "transition-colors hover:text-[#f58a1f]",
+          active ? "text-[#f58a1f]" : "text-black"
+        )}
       >
         {link.label}
       </Link>
@@ -168,8 +179,8 @@ export function Navbar({ className, ...props }: Readonly<React.HTMLAttributes<HT
           </Link>
         </div>
 
-        <div className="flex w-1/3 justify-center">
-          <nav className="hidden md:flex items-center gap-6 text-sm font-medium">
+        <div className="flex w-1/2 justify-center">
+          <nav className="hidden md:flex items-center gap-6 text-xs lg:text-sm font-medium">
             {navLinks.map(renderNavItem)}
           </nav>
         </div>

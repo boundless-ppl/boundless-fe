@@ -2,7 +2,7 @@
 
 import { AlertCircle, BookOpen } from "lucide-react";
 import { useProgramHubQuery } from "./hooks/useProgramHubQuery";
-import { ProgramHubCTA } from "./sections/ProgramHubCTA";
+import { HeroSection } from "./sections/HeroSection";
 import { ProgramCard } from "./sections/ProgramCard";
 import { ProgramSearchFilterSection } from "./sections/ProgramSearchFilterSection";
 import { PaginationControls } from "@/modules/ScholarshipHubPageModule/sections/PaginationControls";
@@ -29,7 +29,7 @@ export const ProgramHubPageModule = () => {
 
   return (
     <main className="min-h-screen bg-[#faf8f4]">
-      <ProgramHubCTA />
+      <HeroSection />
 
       <section className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
         <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">

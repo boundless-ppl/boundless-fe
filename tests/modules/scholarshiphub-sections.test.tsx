@@ -28,6 +28,7 @@ vi.mock("lucide-react", () => ({
   Globe: () => <svg data-testid="globe" />,
   MapPin: () => <svg data-testid="map-pin" />,
   Plane: () => <svg data-testid="plane" />,
+  Sparkles: () => <svg data-testid="sparkles" />,
   Search: () => <svg data-testid="search" />,
   SlidersHorizontal: () => <svg data-testid="sliders" />,
   X: () => <svg data-testid="x" />,
@@ -117,8 +118,8 @@ describe("HeroSection", () => {
     );
     const html = renderToStaticMarkup(<HeroSection />);
 
-    expect(html).toContain("Fly High with Boundless");
-    expect(html).toContain("go global");
+    expect(html).toContain("Temukan Beasiswa S2 Impianmu");
+    expect(html).toContain("mendunia");
   });
 });
 
@@ -150,7 +151,7 @@ describe("ScholarshipCard", () => {
       <ScholarshipCard scholarship={makeScholarship({ tipe_pembiayaan: "Penuh" })} />,
     );
 
-    expect(html).toContain("Penuh");
+    expect(html).toContain("Fully Funded");
   });
 
   it("omits tipe_pembiayaan badge when absent", async () => {

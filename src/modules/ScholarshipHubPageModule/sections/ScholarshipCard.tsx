@@ -45,6 +45,13 @@ function getDeadlineStatus(deadline: string): {
   };
 }
 
+function getTipeLabel(tipe: string): string {
+  const normalized = tipe.toLowerCase();
+  if (normalized === "penuh") return "Fully Funded";
+  if (normalized === "parsial") return "Partially Funded";
+  return tipe;
+}
+
 function getTipeBadge(tipe: string): { bg: string; text: string; border: string } {
   const normalized = tipe.toLowerCase();
   if (normalized === "penuh") {
@@ -82,7 +89,7 @@ export const ScholarshipCard = ({ scholarship }: Props) => {
             const tipeBadge = getTipeBadge(scholarship.tipe_pembiayaan);
             return (
               <span className={`mb-2 inline-block rounded-full border px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider ${tipeBadge.bg} ${tipeBadge.text} ${tipeBadge.border}`}>
-                {scholarship.tipe_pembiayaan}
+                {getTipeLabel(scholarship.tipe_pembiayaan)}
               </span>
             );
           })()}

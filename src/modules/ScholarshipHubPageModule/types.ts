@@ -12,7 +12,10 @@ export const SORT_OPTIONS: { value: SortOption; label: string }[] = [
   { value: "name_asc", label: "Nama A–Z" },
 ];
 
-export const TIPE_PEMBIAYAAN_OPTIONS = ["Penuh", "Parsial"] as const;
+export const TIPE_PEMBIAYAAN_OPTIONS = [
+  { label: "Fully Funded", value: "Penuh" },
+  { label: "Partially Funded", value: "Parsial" },
+] as const;
 
 export const NEGARA_OPTIONS = [
   "Indonesia",

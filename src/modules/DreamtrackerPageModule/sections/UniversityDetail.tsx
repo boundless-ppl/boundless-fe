@@ -206,7 +206,7 @@ export const UniversityDetail = ({ tracker, onSelectFunding, onAddFunding, onUpl
                 <div
                   key={f.funding_id}
                   className={`rounded-xl border transition-colors ${
-                    isExpanded ? "border-orange-200 bg-orange-50/60" : "border-gray-100 bg-gray-50"
+                    isExpanded ? "border-orange-200 bg-orange-50" : "border-gray-100 bg-gray-50 hover:border-orange-200 hover:bg-orange-50"
                   }`}
                 >
                   <button

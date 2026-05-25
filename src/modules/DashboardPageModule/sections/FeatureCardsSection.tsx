@@ -42,17 +42,18 @@ export const FeatureCardsSection = () => {
         </p>
       </Link>
 
-      <div className="flex flex-col rounded-[28px] border border-[#eadfce] bg-white p-6">
+      <Link href="/program" className="group flex flex-col rounded-[28px] border border-[#eadfce] bg-white p-6 transition-all hover:shadow-md hover:border-[#d4c4ae] hover:-translate-y-0.5">
         <div className="flex items-start justify-between">
           <div>
-            <p className="text-sm font-medium text-[#6b7280]">Segera hadir</p>
+            <p className="text-sm font-medium text-[#f58a1f]">Tersedia sekarang</p>
             <h2 className="mt-2 text-xl font-semibold text-[#1f2937]">Program Hub</h2>
           </div>
+          <span className="mt-1 text-[#c47a2b] opacity-40 transition-opacity group-hover:opacity-100">›</span>
         </div>
         <p className="mt-2 text-sm leading-6 text-[#6b7280]">
           Temukan dan eksplorasi program studi dari universitas terkemuka di seluruh dunia dalam satu tempat.
         </p>
-      </div>
+      </Link>
     </section>
   )
 }
