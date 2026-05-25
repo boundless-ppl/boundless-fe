@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useMemo } from "react";
 import { BookOpen } from "lucide-react";
 import { HeroSection } from "./sections/HeroSection";
 import { ScholarshipCard } from "./sections/ScholarshipCard";
@@ -8,9 +8,21 @@ import { SearchFilterSection } from "./sections/SearchFilterSection";
 import { PaginationControls } from "./sections/PaginationControls";
 import { getScholarships } from "@/features/scholarshiphub/services/scholarship.service";
 import type { Scholarship } from "@/lib/api-types";
-import type { ScholarshipFilters } from "./types";
+import type { ScholarshipFilters, SortOption } from "./types";
 
 const PAGE_SIZE = 12;
+
+function sortScholarships(list: Scholarship[], sort: SortOption): Scholarship[] {
+  if (sort === "deadline_asc") {
+    return [...list].sort(
+      (a, b) => new Date(a.deadline).getTime() - new Date(b.deadline).getTime()
+    );
+  }
+  if (sort === "name_asc") {
+    return [...list].sort((a, b) => a.nama.localeCompare(b.nama, "id"));
+  }
+  return list;
+}
 
 export const ScholarshipHubPageModule = () => {
   const [scholarships, setScholarships] = useState<Scholarship[]>([]);
@@ -18,6 +30,7 @@ export const ScholarshipHubPageModule = () => {
   const [totalPages, setTotalPages] = useState(0);
   const [page, setPage] = useState(1);
   const [isLoading, setIsLoading] = useState(true);
+  const [sort, setSort] = useState<SortOption>("default");
   const [filters, setFilters] = useState<ScholarshipFilters>({
     search: "",
     tipe_pembiayaan: "",
@@ -53,6 +66,14 @@ export const ScholarshipHubPageModule = () => {
     void fetchData(page, filters);
   }, [page, filters, fetchData]);
 
+  const displayedScholarships = useMemo(
+    () => sortScholarships(scholarships, sort),
+    [scholarships, sort]
+  );
+
+  const hasActiveFilters =
+    filters.search !== "" || filters.tipe_pembiayaan !== "" || filters.negara !== "";
+
   function handleFilterChange(newFilters: ScholarshipFilters) {
     setFilters(newFilters);
     setPage(1);
@@ -72,7 +93,9 @@ export const ScholarshipHubPageModule = () => {
         <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
           <SearchFilterSection
             filters={filters}
+            sort={sort}
             onFilterChange={handleFilterChange}
+            onSortChange={setSort}
             totalResults={total}
             isLoading={isLoading}
           />
@@ -102,19 +125,30 @@ export const ScholarshipHubPageModule = () => {
                 </div>
               ))}
             </div>
-          ) : scholarships.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-gray-200 bg-white py-20 text-center">
+          ) : displayedScholarships.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-gray-200 bg-white py-16 text-center px-6">
               <BookOpen className="mx-auto h-10 w-10 text-gray-200" />
-              <p className="mt-4 text-base font-medium text-gray-400">
-                Tidak ada beasiswa ditemukan
+              <p className="mt-4 text-base font-semibold text-gray-500">
+                Tidak ada beasiswa yang cocok dengan pencarianmu
               </p>
-              <p className="mt-1 text-sm text-gray-300">
-                Coba ubah kata kunci atau hapus filter yang aktif.
+              <p className="mt-1 text-sm text-gray-400">
+                Coba ubah filter atau gunakan kata kunci yang lebih umum.
               </p>
+              {hasActiveFilters && (
+                <div className="mt-6 flex items-center justify-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => handleFilterChange({ search: "", tipe_pembiayaan: "", negara: "" })}
+                    className="rounded-xl bg-[#f58a1f] px-5 py-2 text-sm font-semibold text-white hover:bg-[#dd7611] transition-colors"
+                  >
+                    Reset Semua Filter
+                  </button>
+                </div>
+              )}
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {scholarships.map((scholarship) => (
+              {displayedScholarships.map((scholarship) => (
                 <ScholarshipCard key={scholarship.id} scholarship={scholarship} />
               ))}
             </div>
