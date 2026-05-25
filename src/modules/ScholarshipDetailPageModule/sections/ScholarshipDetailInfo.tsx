@@ -7,7 +7,14 @@ type Props = {
   isLocked?: boolean;
 };
 
+function uniqNonEmpty(values: string[]) {
+  return Array.from(new Set(values.map((value) => value.trim()).filter(Boolean)));
+}
+
 export const ScholarshipDetailInfo = ({ scholarship, isLocked = false }: Props) => {
+  const requirements = uniqNonEmpty(scholarship.persyaratan);
+  const benefits = uniqNonEmpty(scholarship.benefit);
+
   return (
     <div className="space-y-4">
       <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
@@ -25,10 +32,10 @@ export const ScholarshipDetailInfo = ({ scholarship, isLocked = false }: Props) 
             <p className="text-xs font-semibold uppercase tracking-widest text-gray-400">Persyaratan</p>
           </div>
           <ul className="space-y-2.5">
-            {scholarship.persyaratan.map((item, i) => (
-              <li key={i} className="flex items-start gap-3">
+            {requirements.map((item, index) => (
+              <li key={`requirement-${item}`} className="flex items-start gap-3">
                 <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-50 text-[10px] font-bold text-blue-500">
-                  {i + 1}
+                  {index + 1}
                 </span>
                 <span className="text-sm leading-6 text-slate-600">{item}</span>
               </li>
@@ -47,8 +54,8 @@ export const ScholarshipDetailInfo = ({ scholarship, isLocked = false }: Props) 
             <p className="text-xs font-semibold uppercase tracking-widest text-gray-400">Benefit</p>
           </div>
           <ul className="space-y-2.5">
-            {scholarship.benefit.map((item, i) => (
-              <li key={i} className="flex items-start gap-3">
+            {benefits.map((item) => (
+              <li key={`benefit-${item}`} className="flex items-start gap-3">
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-green-500" />
                 <span className="text-sm leading-6 text-slate-600">{item}</span>
               </li>

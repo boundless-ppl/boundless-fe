@@ -12,7 +12,7 @@ export const LoginToUnlockOverlay = ({ className = "" }: Props) => {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const query = searchParams.toString();
-  const currentPath = `${pathname}${query ? `?${query}` : ""}`;
+  const currentPath = query ? `${pathname}?${query}` : pathname;
   const loginHref = `/login?next=${encodeURIComponent(currentPath)}`;
 
   return (
