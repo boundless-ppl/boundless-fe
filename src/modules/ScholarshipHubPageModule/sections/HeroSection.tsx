@@ -1,4 +1,5 @@
-import { Plane } from "lucide-react";
+import Link from "next/link";
+import { Plane, Sparkles } from "lucide-react";
 
 export const HeroSection = () => {
   return (
@@ -8,7 +9,7 @@ export const HeroSection = () => {
           className="bg-gradient-to-r from-[#f58a1f] via-[#f9a84d] to-[#fbbf24] bg-clip-text text-transparent"
           style={{ WebkitTextStroke: "1px rgba(245,138,31,0.3)" }}
         >
-          Fly High with Boundless
+          Temukan Beasiswa S2 Impianmu
         </span>
       </h1>
       <p className="mx-auto mt-4 max-w-lg text-base text-[#6b7280]">
@@ -19,6 +20,15 @@ export const HeroSection = () => {
         </span>
         . Wujudkan impianmu kuliah ke luar negeri dari sini.
       </p>
+      <div className="mt-5">
+        <Link
+          href="/globalmatch"
+          className="inline-flex items-center gap-1.5 rounded-full border border-[#f58a1f]/40 px-4 py-1.5 text-xs font-medium text-[#f58a1f] transition-colors hover:bg-[#f58a1f]/5"
+        >
+          <Sparkles className="h-3 w-3" />
+          Coba Globalmatch AI
+        </Link>
+      </div>
     </section>
   );
 };
