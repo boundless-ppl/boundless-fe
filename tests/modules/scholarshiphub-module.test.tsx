@@ -38,14 +38,17 @@ vi.mock(
     SearchFilterSection: ({
       totalResults,
       isLoading,
+      sort,
     }: {
       totalResults: number;
       isLoading: boolean;
+      sort: string;
       filters: unknown;
       onFilterChange: unknown;
+      onSortChange: unknown;
     }) => (
       <div data-testid="search-filter">
-        total:{totalResults} loading:{String(isLoading)}
+        total:{totalResults} loading:{String(isLoading)} sort:{sort}
       </div>
     ),
   }),
@@ -107,6 +110,7 @@ function setModuleState(
   totalPages: number,
   page: number,
   isLoading: boolean,
+  sort = "default",
   filters = { search: "", tipe_pembiayaan: "", negara: "" },
 ) {
   useStateMock
@@ -115,6 +119,7 @@ function setModuleState(
     .mockImplementationOnce(() => [totalPages, vi.fn()])
     .mockImplementationOnce(() => [page, vi.fn()])
     .mockImplementationOnce(() => [isLoading, vi.fn()])
+    .mockImplementationOnce(() => [sort, vi.fn()])
     .mockImplementationOnce(() => [filters, vi.fn()]);
 }
 
@@ -143,7 +148,7 @@ describe("ScholarshipHubPageModule", () => {
     const html = renderToStaticMarkup(<ScholarshipHubPageModule />);
 
     expect(html).toContain("animate-pulse");
-    expect(html).not.toContain("Tidak ada beasiswa ditemukan");
+    expect(html).not.toContain("Tidak ada beasiswa yang cocok dengan pencarianmu");
   });
 
   it("renders scholarship cards when data is available", async () => {
@@ -166,7 +171,7 @@ describe("ScholarshipHubPageModule", () => {
     expect(html).toContain("Chevening");
     expect(html).toContain("LPDP");
     expect(html).not.toContain("animate-pulse");
-    expect(html).not.toContain("Tidak ada beasiswa ditemukan");
+    expect(html).not.toContain("Tidak ada beasiswa yang cocok dengan pencarianmu");
   });
 
   it("renders empty state when scholarships list is empty and not loading", async () => {
@@ -177,8 +182,8 @@ describe("ScholarshipHubPageModule", () => {
     );
     const html = renderToStaticMarkup(<ScholarshipHubPageModule />);
 
-    expect(html).toContain("Tidak ada beasiswa ditemukan");
-    expect(html).toContain("Coba ubah kata kunci atau hapus filter yang aktif.");
+    expect(html).toContain("Tidak ada beasiswa yang cocok dengan pencarianmu");
+    expect(html).toContain("Coba ubah filter atau gunakan kata kunci yang lebih umum.");
     expect(html).not.toContain("animate-pulse");
   });
 
@@ -247,6 +252,7 @@ describe("ScholarshipHubPageModule", () => {
       .mockImplementationOnce(() => [0, vi.fn()])
       .mockImplementationOnce(() => [1, vi.fn()])
       .mockImplementationOnce(() => [false, vi.fn()])
+      .mockImplementationOnce(() => ["default", vi.fn()])
       .mockImplementationOnce(() => [{ search: "lpdp", tipe_pembiayaan: "", negara: "" }, vi.fn()]);
 
     getScholarshipsMock.mockResolvedValue({
