@@ -91,3 +91,26 @@ export const PLAN_FEATURES = [
   "Pengisian formulir universitas massal",
   "Akses semua fitur baru",
 ];
+
+export const FAQ_ITEMS = [
+  {
+    question: "Apa perbedaan paket langganan yang tersedia?",
+    answer:
+      "Setiap paket memberikan akses penuh ke semua fitur aktif Boundless, termasuk Globalmatch AI tanpa batas, Dashboard Dreamtracker, dan Scholarship Hub. Perbedaannya hanya pada durasi langganan: semakin panjang durasinya, semakin hemat biaya per bulannya.",
+  },
+  {
+    question: "Apakah ada uji coba gratis sebelum berlangganan?",
+    answer:
+      "Saat ini Boundless masih dalam fase awal, dan beberapa fitur dasar dapat dicoba tanpa langganan. Untuk akses penuh ke semua fitur premium seperti Dreamtracker, kamu perlu berlangganan.",
+  },
+  {
+    question: "Bagaimana cara membatalkan atau mengubah langganan?",
+    answer:
+      "Untuk pertanyaan terkait pembatalan atau perubahan paket langganan, kamu bisa menghubungi tim dukungan kami melalui WhatsApp di +62 878-7414-4135. Tim kami akan membantu prosesnya dalam waktu 1×24 jam.",
+  },
+  {
+    question: "Apakah data pribadi dan dokumen saya aman?",
+    answer:
+      "Keamanan data adalah prioritas utama kami. Semua dokumen yang kamu unggah (CV, transkrip) dienkripsi dan hanya digunakan untuk keperluan analisis Globalmatch AI. Kami tidak menjual atau membagikan data pribadimu kepada pihak ketiga.",
+  }
+];
