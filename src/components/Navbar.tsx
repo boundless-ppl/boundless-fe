@@ -168,8 +168,8 @@ export function Navbar({ className, ...props }: Readonly<React.HTMLAttributes<HT
           </Link>
         </div>
 
-        <div className="flex w-1/3 justify-center">
-          <nav className="hidden md:flex items-center gap-6 text-sm font-medium">
+        <div className="flex w-1/2 justify-center">
+          <nav className="hidden md:flex items-center gap-6 text-xs lg:text-sm font-medium">
             {navLinks.map(renderNavItem)}
           </nav>
         </div>
