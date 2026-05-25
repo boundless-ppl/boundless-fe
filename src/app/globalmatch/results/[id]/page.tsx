@@ -101,16 +101,11 @@ function mapSubmissionDetailsToProfileResult(
         topProgram?.reason_summary?.trim() ||
         "Urutan rekomendasi disusun dari skor kecocokan terbaru.",
       application_strategy: {
-        ambitious:
-          programs[0]
-            ? `${programs[0].university_name} — ${programs[0].program_name}`
-            : "Belum ada rekomendasi ambisius.",
+        ambitious: `${programs[0].university_name} — ${programs[0].program_name}`,
         target:
           programs[1]
             ? `${programs[1].university_name} — ${programs[1].program_name}`
-            : programs[0]
-              ? `${programs[0].university_name} — ${programs[0].program_name}`
-              : "Belum ada rekomendasi target.",
+            : `${programs[0].university_name} — ${programs[0].program_name}`,
         balanced_option:
           programs[2]
             ? `${programs[2].university_name} — ${programs[2].program_name}`

@@ -180,6 +180,252 @@ describe("auth.service", () => {
     });
   });
 
+  it("refreshes an access token using the access_token field", async () => {
+    fetchMock.mockResolvedValue(jsonResponse({ access_token: "new-access-token" }));
+    const { refreshAccessToken } = await import("@/features/auth/services/auth.service");
+
+    await expect(refreshAccessToken("refresh-token")).resolves.toEqual({
+      accessToken: "new-access-token",
+    });
+    expect(fetchMock).toHaveBeenCalledWith(
+      "https://api.example.com/auth/refresh",
+      expect.objectContaining({ body: JSON.stringify({ refresh_token: "refresh-token" }) }),
+    );
+  });
+
+  it("refreshes an access token using the accessToken alias", async () => {
+    fetchMock.mockResolvedValue(jsonResponse({ accessToken: "alias-token" }));
+    const { refreshAccessToken } = await import("@/features/auth/services/auth.service");
+
+    await expect(refreshAccessToken("refresh-token")).resolves.toEqual({
+      accessToken: "alias-token",
+    });
+  });
+
+  it("throws when refresh response contains no access token", async () => {
+    fetchMock.mockResolvedValue(jsonResponse({}));
+    const { refreshAccessToken } = await import("@/features/auth/services/auth.service");
+
+    await expect(refreshAccessToken("refresh-token")).rejects.toThrow(
+      "Invalid refresh response from server",
+    );
+  });
+
+  it("fetches and maps user data including optional fields", async () => {
+    fetchMock.mockResolvedValue(
+      jsonResponse({
+        user_id: "u1",
+        nama_lengkap: "Grace Karin",
+        email: "grace@example.com",
+        role: "user",
+        has_pending_payment: true,
+        transaction_id: "txn-1",
+        is_premium: true,
+        premium_start_at: "2024-01-01",
+        premium_end_at: "2025-01-01",
+      }),
+    );
+    const { getMe } = await import("@/features/auth/services/auth.service");
+
+    await expect(getMe("access-token")).resolves.toEqual({
+      userId: "u1",
+      nama_lengkap: "Grace Karin",
+      email: "grace@example.com",
+      role: "user",
+      hasPendingPayment: true,
+      transactionId: "txn-1",
+      isPremium: true,
+      premiumStartAt: "2024-01-01",
+      premiumEndAt: "2025-01-01",
+    });
+    expect(fetchMock).toHaveBeenCalledWith(
+      "https://api.example.com/auth/me",
+      expect.objectContaining({ headers: { Authorization: "Bearer access-token" } }),
+    );
+  });
+
+  it("returns null for absent optional user fields", async () => {
+    fetchMock.mockResolvedValue(
+      jsonResponse({
+        user_id: "u2",
+        nama_lengkap: "Test",
+        email: "test@example.com",
+        role: "user",
+        has_pending_payment: false,
+        is_premium: false,
+      }),
+    );
+    const { getMe } = await import("@/features/auth/services/auth.service");
+    const result = await getMe("access-token");
+
+    expect(result.transactionId).toBeNull();
+    expect(result.premiumStartAt).toBeNull();
+    expect(result.premiumEndAt).toBeNull();
+  });
+
+  it("throws AuthApiError when getMe returns non-ok status", async () => {
+    fetchMock.mockResolvedValue({ ok: false, status: 401, json: vi.fn(), headers: { get: () => null } });
+    const { getMe } = await import("@/features/auth/services/auth.service");
+
+    await expect(getMe("bad-token")).rejects.toMatchObject({
+      name: "AuthApiError",
+      statusCode: 401,
+    });
+  });
+
+  it("updateProfileRequest succeeds on ok response", async () => {
+    fetchMock.mockResolvedValue({ ok: true, headers: { get: () => null } });
+    const { updateProfileRequest } = await import("@/features/auth/services/auth.service");
+
+    await expect(updateProfileRequest("access-token", "New Name")).resolves.toBeUndefined();
+    expect(fetchMock).toHaveBeenCalledWith(
+      "https://api.example.com/auth/me",
+      expect.objectContaining({
+        method: "PUT",
+        body: JSON.stringify({ nama_lengkap: "New Name" }),
+      }),
+    );
+  });
+
+  it("updateProfileRequest throws error message from payload", async () => {
+    fetchMock.mockResolvedValue({
+      ok: false,
+      status: 422,
+      json: vi.fn().mockResolvedValue({ error: "nama tidak boleh kosong" }),
+      headers: { get: () => null },
+    });
+    const { updateProfileRequest } = await import("@/features/auth/services/auth.service");
+
+    await expect(updateProfileRequest("access-token", "")).rejects.toThrow(
+      "nama tidak boleh kosong",
+    );
+  });
+
+  it("updateProfileRequest throws fallback when payload has no error field", async () => {
+    fetchMock.mockResolvedValue({
+      ok: false,
+      status: 500,
+      json: vi.fn().mockResolvedValue({}),
+      headers: { get: () => null },
+    });
+    const { updateProfileRequest } = await import("@/features/auth/services/auth.service");
+
+    await expect(updateProfileRequest("access-token", "X")).rejects.toThrow(
+      "Failed to update profile",
+    );
+  });
+
+  it("updateProfileRequest throws fallback when json() rejects", async () => {
+    fetchMock.mockResolvedValue({
+      ok: false,
+      status: 500,
+      json: vi.fn().mockRejectedValue(new Error("not json")),
+      headers: { get: () => null },
+    });
+    const { updateProfileRequest } = await import("@/features/auth/services/auth.service");
+
+    await expect(updateProfileRequest("access-token", "X")).rejects.toThrow(
+      "Failed to update profile",
+    );
+  });
+
+  it("changePasswordRequest succeeds on ok response", async () => {
+    fetchMock.mockResolvedValue({ ok: true, headers: { get: () => null } });
+    const { changePasswordRequest } = await import("@/features/auth/services/auth.service");
+
+    await expect(changePasswordRequest("access-token", "old-pass", "new-pass")).resolves.toBeUndefined();
+    expect(fetchMock).toHaveBeenCalledWith(
+      "https://api.example.com/auth/me/password",
+      expect.objectContaining({
+        method: "PUT",
+        body: JSON.stringify({ current_password: "old-pass", new_password: "new-pass" }),
+      }),
+    );
+  });
+
+  it("changePasswordRequest throws error message from payload", async () => {
+    fetchMock.mockResolvedValue({
+      ok: false,
+      status: 400,
+      json: vi.fn().mockResolvedValue({ error: "password salah" }),
+      headers: { get: () => null },
+    });
+    const { changePasswordRequest } = await import("@/features/auth/services/auth.service");
+
+    await expect(changePasswordRequest("access-token", "wrong", "new")).rejects.toThrow(
+      "password salah",
+    );
+  });
+
+  it("changePasswordRequest throws fallback when payload has no error field", async () => {
+    fetchMock.mockResolvedValue({
+      ok: false,
+      status: 500,
+      json: vi.fn().mockResolvedValue({}),
+      headers: { get: () => null },
+    });
+    const { changePasswordRequest } = await import("@/features/auth/services/auth.service");
+
+    await expect(changePasswordRequest("access-token", "old", "new")).rejects.toThrow(
+      "Failed to change password",
+    );
+  });
+
+  it("changePasswordRequest throws fallback when json() rejects", async () => {
+    fetchMock.mockResolvedValue({
+      ok: false,
+      status: 500,
+      json: vi.fn().mockRejectedValue(new Error("not json")),
+      headers: { get: () => null },
+    });
+    const { changePasswordRequest } = await import("@/features/auth/services/auth.service");
+
+    await expect(changePasswordRequest("access-token", "old", "new")).rejects.toThrow(
+      "Failed to change password",
+    );
+  });
+
+  it("uses the localhost fallback URL when the env var is absent", async () => {
+    delete process.env.NEXT_PUBLIC_API_BASE_URL;
+    fetchMock.mockResolvedValue(jsonResponse({ success: true }));
+    const { registerRequest } = await import("@/features/auth/services/auth.service");
+
+    await registerRequest({ nama_lengkap: "T", email: "t@t.com", password: "p", role: "user" });
+
+    expect(fetchMock.mock.calls[0][0]).toContain("http://localhost:8080");
+  });
+
+  it("handles a successful auth response with no content-type header", async () => {
+    fetchMock.mockResolvedValue({ ok: true, status: 200, headers: { get: () => null } });
+    const { registerRequest } = await import("@/features/auth/services/auth.service");
+
+    await expect(
+      registerRequest({ nama_lengkap: "T", email: "t@t.com", password: "p", role: "user" }),
+    ).resolves.toBeUndefined();
+  });
+
+  it("returns null from getAuthToken when document is undefined", async () => {
+    vi.stubGlobal("document", undefined);
+    try {
+      const { getAuthToken } = await import("@/features/auth/services/auth.service");
+      expect(getAuthToken()).toBeNull();
+    } finally {
+      vi.unstubAllGlobals();
+      setupMockBrowserEnv();
+    }
+  });
+
+  it("returns null from getAuthToken when window is undefined", async () => {
+    const { getAuthToken } = await import("@/features/auth/services/auth.service");
+    vi.stubGlobal("window", undefined);
+    try {
+      expect(getAuthToken()).toBeNull();
+    } finally {
+      vi.unstubAllGlobals();
+      setupMockBrowserEnv();
+    }
+  });
+
   it("returns null when auth cookies are missing, expired, or access throws", async () => {
     const { getAuthToken } = await import("@/features/auth/services/auth.service");
 

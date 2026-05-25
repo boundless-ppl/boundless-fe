@@ -17,6 +17,14 @@ function createToken(expiresAtUnixSeconds: number) {
 }
 
 describe("proxy", () => {
+  it("allows requests under /globalmatch/results/ through without an auth check", () => {
+    const request = new NextRequest("https://example.com/globalmatch/results/abc-123");
+
+    const response = proxy(request);
+
+    expect(response?.status).toBe(200);
+  });
+
   it("redirects guests away from protected routes", () => {
     const request = new NextRequest("https://example.com/dashboard");
 
