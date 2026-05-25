@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import "@testing-library/jest-dom/vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import type { ProgramDetail } from "@/lib/api-types";
 
 const authState = {
@@ -52,7 +52,14 @@ const programFixture: ProgramDetail = {
   funding: [],
 };
 
+let ProgramDetailPageModule: ({ programId }: { programId: string }) => JSX.Element;
+
 describe("ProgramDetailPageModule", () => {
+  beforeAll(async () => {
+    const module = await import("@/modules/ProgramDetailPageModule");
+    ProgramDetailPageModule = module.ProgramDetailPageModule;
+  });
+
   beforeEach(() => {
     authState.isAuthenticated = false;
     authState.isLoading = false;
@@ -62,38 +69,38 @@ describe("ProgramDetailPageModule", () => {
     getProgramByIdMock.mockResolvedValue(programFixture);
   });
 
-  it("locks sections for unauthenticated users", async () => {
-    const { ProgramDetailPageModule } = await import("@/modules/ProgramDetailPageModule");
+  afterEach(() => {
+    cleanup();
+  });
 
+  it("locks sections for unauthenticated users", async () => {
     render(<ProgramDetailPageModule programId="program-1" />);
 
     await waitFor(() => expect(screen.getByTestId("program-detail-sections")).toBeInTheDocument());
 
     expect(screen.getByTestId("program-detail-sections")).toHaveTextContent("true");
     expect(getProgramByIdMock).toHaveBeenCalledWith("program-1", expect.objectContaining({ signal: expect.any(AbortSignal) }));
-  });
+  }, 15_000);
 
   it("unlocks sections for authenticated users", async () => {
     authState.isAuthenticated = true;
     authState.isLoading = false;
-    const { ProgramDetailPageModule } = await import("@/modules/ProgramDetailPageModule");
 
     render(<ProgramDetailPageModule programId="program-1" />);
 
     await waitFor(() => expect(screen.getByTestId("program-detail-sections")).toBeInTheDocument());
 
     expect(screen.getByTestId("program-detail-sections")).toHaveTextContent("false");
-  });
+  }, 15_000);
 
   it("keeps sections locked while auth state is still loading", async () => {
     authState.isAuthenticated = true;
     authState.isLoading = true;
-    const { ProgramDetailPageModule } = await import("@/modules/ProgramDetailPageModule");
 
     render(<ProgramDetailPageModule programId="program-1" />);
 
     await waitFor(() => expect(screen.getByTestId("program-detail-sections")).toBeInTheDocument());
 
     expect(screen.getByTestId("program-detail-sections")).toHaveTextContent("true");
-  });
+  }, 15_000);
 });

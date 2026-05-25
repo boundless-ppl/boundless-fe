@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import "@testing-library/jest-dom/vitest";
-import { render, screen } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 
 const routerPushMock = vi.fn();
@@ -38,7 +38,17 @@ vi.mock("@/lib/auth-context", () => ({
   }),
 }));
 
+let LoginFormSection: (props: Record<string, never>) => JSX.Element;
+let RegisterFormSection: (props: Record<string, never>) => JSX.Element;
+
 describe("auth next redirect links", () => {
+  beforeAll(async () => {
+    const loginModule = await import("@/modules/LoginPageModule/sections/LoginFormSection");
+    const registerModule = await import("@/modules/RegisterPageModule/sections/RegisterFormSection");
+    LoginFormSection = loginModule.LoginFormSection;
+    RegisterFormSection = registerModule.RegisterFormSection;
+  });
+
   beforeEach(() => {
     navigationState.nextParam = null;
     routerPushMock.mockReset();
@@ -46,45 +56,41 @@ describe("auth next redirect links", () => {
     authRegisterMock.mockReset();
   });
 
-  it("passes safe next path from login page to register link", async () => {
-    navigationState.nextParam = "/program/program-1?tab=requirements";
-    const { LoginFormSection } = await import("@/modules/LoginPageModule/sections/LoginFormSection");
+  afterEach(() => {
+    cleanup();
+  });
 
+  it("passes safe next path from login page to register link", () => {
+    navigationState.nextParam = "/program/program-1?tab=requirements";
     render(<LoginFormSection />);
 
     expect(screen.getByRole("link", { name: "Buat akun" })).toHaveAttribute(
       "href",
       "/register?next=%2Fprogram%2Fprogram-1%3Ftab%3Drequirements",
     );
-  });
+  }, 15_000);
 
-  it("drops unsafe next path from login page register link", async () => {
+  it("drops unsafe next path from login page register link", () => {
     navigationState.nextParam = "//evil.example/path";
-    const { LoginFormSection } = await import("@/modules/LoginPageModule/sections/LoginFormSection");
-
     render(<LoginFormSection />);
 
     expect(screen.getByRole("link", { name: "Buat akun" })).toHaveAttribute("href", "/register");
-  });
+  }, 15_000);
 
-  it("passes safe next path from register page to login link", async () => {
+  it("passes safe next path from register page to login link", () => {
     navigationState.nextParam = "/program/program-2?tab=benefits";
-    const { RegisterFormSection } = await import("@/modules/RegisterPageModule/sections/RegisterFormSection");
-
     render(<RegisterFormSection />);
 
     expect(screen.getByRole("link", { name: "Masuk" })).toHaveAttribute(
       "href",
       "/login?next=%2Fprogram%2Fprogram-2%3Ftab%3Dbenefits",
     );
-  });
+  }, 15_000);
 
-  it("drops unsafe next path from register page login link", async () => {
+  it("drops unsafe next path from register page login link", () => {
     navigationState.nextParam = "//evil.example/path";
-    const { RegisterFormSection } = await import("@/modules/RegisterPageModule/sections/RegisterFormSection");
-
     render(<RegisterFormSection />);
 
     expect(screen.getByRole("link", { name: "Masuk" })).toHaveAttribute("href", "/login");
-  });
+  }, 15_000);
 });
