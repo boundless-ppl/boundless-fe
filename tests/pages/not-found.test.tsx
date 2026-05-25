@@ -9,12 +9,12 @@ vi.mock("next/link", () => ({
 
 vi.mock("next/image", () => ({
   default: ({ src, alt }: { src: string; alt: string }) => (
-    <img src={src} alt={alt} />
+    <div data-testid="mock-image" data-src={src} aria-label={alt} />
   ),
 }));
 
 vi.mock("@/components/ui/button", () => ({
-  Button: ({ children, asChild: _asChild, ...props }: React.PropsWithChildren<{ asChild?: boolean }>) => (
+  Button: ({ children, ...props }: React.PropsWithChildren) => (
     <div {...props}>{children}</div>
   ),
 }));
@@ -51,7 +51,7 @@ describe("NotFound page", () => {
     const { default: NotFound } = await import("@/app/not-found");
     const html = renderToStaticMarkup(<NotFound />);
 
-    expect(html).toContain('src="/dunia.png"');
-    expect(html).toContain('alt="World map"');
+    expect(html).toContain('data-src="/dunia.png"');
+    expect(html).toContain('aria-label="World map"');
   });
 });

@@ -28,7 +28,7 @@ vi.mock("next/link", () => ({
 }));
 
 vi.mock("next/image", () => ({
-  default: ({ alt, ...props }: { alt: string }) => <img alt={alt} {...props} />,
+  default: ({ alt }: { alt: string }) => <div data-testid="mock-image" aria-label={alt} />,
 }));
 
 vi.mock("@/lib/auth-context", () => ({
