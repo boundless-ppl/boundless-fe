@@ -30,7 +30,8 @@ export const LoginFormSection = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [isNavigating, setIsNavigating] = useState(false);
   const nextPathParam = searchParams.get("next");
-  const safeNextPath = nextPathParam?.startsWith("/") ? nextPathParam : null;
+  const safeNextPath =
+    nextPathParam?.startsWith("/") && !nextPathParam.startsWith("//") ? nextPathParam : null;
 
   const form = useForm<LoginFormSchema>({
     resolver: zodResolver(loginFormSchema),

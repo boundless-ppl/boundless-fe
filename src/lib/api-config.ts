@@ -51,6 +51,10 @@ export const API_CONFIG = {
       BASE: "/scholarships",
       BY_ID: (id: string) => `/scholarships/${id}`,
     },
+    PROGRAMS: {
+      BASE: "/api/programs",
+      BY_ID: (id: string) => `/api/programs/${id}`,
+    },
   },
   HEADERS: {
     CONTENT_TYPE_JSON: "application/json",

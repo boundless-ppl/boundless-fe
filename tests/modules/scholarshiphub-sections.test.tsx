@@ -324,6 +324,7 @@ describe("SearchFilterSection", () => {
   });
 
   const baseFilters = { search: "", tipe_pembiayaan: "", negara: "" };
+  const baseSort = "default" as const;
 
   it("shows result count when not loading", async () => {
     const { SearchFilterSection } = await import(
@@ -332,7 +333,9 @@ describe("SearchFilterSection", () => {
     const html = renderToStaticMarkup(
       <SearchFilterSection
         filters={baseFilters}
+        sort={baseSort}
         onFilterChange={vi.fn()}
+        onSortChange={vi.fn()}
         totalResults={42}
         isLoading={false}
       />,
@@ -349,7 +352,9 @@ describe("SearchFilterSection", () => {
     const html = renderToStaticMarkup(
       <SearchFilterSection
         filters={baseFilters}
+        sort={baseSort}
         onFilterChange={vi.fn()}
+        onSortChange={vi.fn()}
         totalResults={0}
         isLoading={true}
       />,
@@ -366,13 +371,15 @@ describe("SearchFilterSection", () => {
     const html = renderToStaticMarkup(
       <SearchFilterSection
         filters={baseFilters}
+        sort={baseSort}
         onFilterChange={vi.fn()}
+        onSortChange={vi.fn()}
         totalResults={0}
         isLoading={false}
       />,
     );
 
-    expect(html).not.toContain("Hapus filter");
+    expect(html).not.toContain("Reset Filter");
   });
 
   it("shows clear-filter button when search is active", async () => {
@@ -382,13 +389,15 @@ describe("SearchFilterSection", () => {
     const html = renderToStaticMarkup(
       <SearchFilterSection
         filters={{ ...baseFilters, search: "chevening" }}
+        sort={baseSort}
         onFilterChange={vi.fn()}
+        onSortChange={vi.fn()}
         totalResults={5}
         isLoading={false}
       />,
     );
 
-    expect(html).toContain("Hapus filter");
+    expect(html).toContain("Reset Filter");
   });
 
   it("shows clear-filter button when tipe_pembiayaan is active", async () => {
@@ -398,13 +407,15 @@ describe("SearchFilterSection", () => {
     const html = renderToStaticMarkup(
       <SearchFilterSection
         filters={{ ...baseFilters, tipe_pembiayaan: "Penuh" }}
+        sort={baseSort}
         onFilterChange={vi.fn()}
+        onSortChange={vi.fn()}
         totalResults={3}
         isLoading={false}
       />,
     );
 
-    expect(html).toContain("Hapus filter");
+    expect(html).toContain("Reset Filter");
   });
 
   it("shows clear-filter button when negara is active", async () => {
@@ -414,13 +425,15 @@ describe("SearchFilterSection", () => {
     const html = renderToStaticMarkup(
       <SearchFilterSection
         filters={{ ...baseFilters, negara: "Germany" }}
+        sort={baseSort}
         onFilterChange={vi.fn()}
+        onSortChange={vi.fn()}
         totalResults={2}
         isLoading={false}
       />,
     );
 
-    expect(html).toContain("Hapus filter");
+    expect(html).toContain("Reset Filter");
   });
 
   it("calls onFilterChange with cleared filters when clear button is clicked", async () => {
@@ -431,14 +444,16 @@ describe("SearchFilterSection", () => {
     const el = (
       <SearchFilterSection
         filters={{ search: "test", tipe_pembiayaan: "Penuh", negara: "Germany" }}
+        sort={baseSort}
         onFilterChange={onFilterChange}
+        onSortChange={vi.fn()}
         totalResults={1}
         isLoading={false}
       />
     ) as React.ReactElement<{ search: string; tipe_pembiayaan: string; negara: string }>;
 
     const rendered = callComponent(el);
-    const btn = findButtonByText(rendered, "Hapus filter");
+    const btn = findButtonByText(rendered, "Reset Filter");
     btn?.props.onClick?.();
 
     expect(onFilterChange).toHaveBeenCalledWith({
@@ -455,7 +470,9 @@ describe("SearchFilterSection", () => {
     const html = renderToStaticMarkup(
       <SearchFilterSection
         filters={baseFilters}
+        sort={baseSort}
         onFilterChange={vi.fn()}
+        onSortChange={vi.fn()}
         totalResults={0}
         isLoading={false}
       />,
@@ -472,7 +489,9 @@ describe("SearchFilterSection", () => {
     const html = renderToStaticMarkup(
       <SearchFilterSection
         filters={baseFilters}
+        sort={baseSort}
         onFilterChange={vi.fn()}
+        onSortChange={vi.fn()}
         totalResults={0}
         isLoading={false}
       />,
