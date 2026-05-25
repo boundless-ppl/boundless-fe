@@ -69,8 +69,8 @@ export const SearchFilterSection = ({ filters, sort, onFilterChange, onSortChang
             >
               <option value="">Semua Tipe</option>
               {TIPE_PEMBIAYAAN_OPTIONS.map((tipe) => (
-                <option key={tipe} value={tipe}>
-                  {tipe}
+                <option key={tipe.value} value={tipe.value}>
+                  {tipe.label}
                 </option>
               ))}
             </select>
