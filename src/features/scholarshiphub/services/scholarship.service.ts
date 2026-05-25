@@ -53,7 +53,7 @@ export async function getScholarships(
 
     const url = `${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.SCHOLARSHIPS.BASE}?${query}`;
     const response = await fetch(url, { headers: buildAuthHeaders() });
-    return handleResponse<ScholarshipListResponse>(response);
+    return await handleResponse<ScholarshipListResponse>(response);
   } catch {
     return getMockScholarships(params);
   }
@@ -63,7 +63,7 @@ export async function getScholarshipById(id: string): Promise<Scholarship> {
   try {
     const url = `${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.SCHOLARSHIPS.BY_ID(id)}`;
     const response = await fetch(url, { headers: buildAuthHeaders() });
-    return handleResponse<Scholarship>(response);
+    return await handleResponse<Scholarship>(response);
   } catch {
     const found = MOCK_SCHOLARSHIPS.find((s) => s.id === id);
     if (!found) throw new ApiError("Beasiswa tidak ditemukan", 404);
