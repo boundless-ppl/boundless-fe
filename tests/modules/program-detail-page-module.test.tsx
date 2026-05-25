@@ -56,8 +56,8 @@ let ProgramDetailPageModule: ({ programId }: { programId: string }) => JSX.Eleme
 
 describe("ProgramDetailPageModule", () => {
   beforeAll(async () => {
-    const module = await import("@/modules/ProgramDetailPageModule");
-    ProgramDetailPageModule = module.ProgramDetailPageModule;
+    const loadedModule = await import("@/modules/ProgramDetailPageModule");
+    ProgramDetailPageModule = loadedModule.ProgramDetailPageModule;
   });
 
   beforeEach(() => {
