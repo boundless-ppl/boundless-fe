@@ -60,7 +60,7 @@ export const FEATURE_STEPS = [
     bgColor: "bg-teal-600",
     accentColor: "border-teal-500",
     illustration: "/BONBON_AI.jpg",
-    status: "coming-soon" as FeatureStatus
+    status: "live" as FeatureStatus
   }
 ];
 
@@ -80,7 +80,7 @@ export const FEATURES_NEW = [
   {
     title: "Program Hub",
     description: "Jelajahi program studi dari universitas terkemuka di seluruh dunia dalam satu tempat.",
-    status: "coming-soon" as FeatureStatus,
+    status: "live" as FeatureStatus,
     featureKey: "program-hub"
   },
 ];
