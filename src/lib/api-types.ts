@@ -434,6 +434,77 @@ export interface ScholarshipListResponse {
 }
 
 // ============================================
+// Program Hub Types
+// ============================================
+
+export interface ProgramUniversity {
+  university_id: string;
+  nama: string;
+  kota: string;
+  negara: string;
+  ranking: number | null;
+  website: string;
+}
+
+export interface ProgramListItem {
+  program_id: string;
+  nama: string;
+  jenjang: string;
+  bahasa: string;
+  universitas: ProgramUniversity;
+  earliest_deadline: string;
+}
+
+export interface ProgramListResponse {
+  data: ProgramListItem[];
+  total: number;
+  page: number;
+  page_size: number;
+  total_pages: number;
+}
+
+export interface ProgramListParams {
+  page?: number;
+  page_size?: number;
+  search?: string;
+  negara?: string;
+  deadline_from?: string;
+  sort_by?: "deadline" | "nama";
+  sort_order?: "asc" | "desc";
+}
+
+export interface ProgramAdmissionPath {
+  admission_id: string;
+  nama: string;
+  intake: string;
+  deadline: string;
+  requires_supervisor: boolean;
+  website_url: string;
+}
+
+export interface ProgramFunding {
+  funding_id: string;
+  nama_beasiswa: string;
+  provider: string;
+  tipe_pembiayaan: string;
+  deskripsi?: string;
+  website?: string;
+  persyaratan: string[];
+  benefit: string[];
+}
+
+export interface ProgramDetail {
+  program_id: string;
+  nama: string;
+  jenjang: string;
+  bahasa: string;
+  program_url?: string;
+  universitas: ProgramUniversity;
+  admission_paths: ProgramAdmissionPath[];
+  funding: ProgramFunding[];
+}
+
+// ============================================
 // Form Data for Multipart Requests
 // ============================================
 
