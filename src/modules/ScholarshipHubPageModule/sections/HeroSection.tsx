@@ -12,12 +12,12 @@ export const HeroSection = () => {
         </span>
       </h1>
       <p className="mx-auto mt-4 max-w-lg text-base text-[#6b7280]">
-        Find scholarships to help you fly beyond borders and{" "}
+        Temukan beasiswa yang membantumu melampaui batas dan{" "}
         <span className="inline-flex items-center gap-1 font-medium text-[#f58a1f]">
-          go global
+          mendunia
           <Plane className="h-3.5 w-3.5 -rotate-12" />
         </span>
-        . Your dream of studying abroad starts here.
+        . Wujudkan impianmu kuliah ke luar negeri dari sini.
       </p>
     </section>
   );
