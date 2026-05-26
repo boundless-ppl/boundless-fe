@@ -77,7 +77,8 @@ export const LoginFormSection = () => {
       });
 
       setIsNavigating(true);
-      router.push(safeNextPath ?? "/dashboard");
+      router.replace(safeNextPath ?? "/dashboard");
+      router.refresh();
     } catch (err: unknown) {
       setIsNavigating(false);
       setAuthError(resolveLoginError(err));

@@ -123,6 +123,12 @@ export function Navbar({ className, ...props }: Readonly<React.HTMLAttributes<HT
     if (href === "/") return pathname === "/"
     return pathname === href || pathname.startsWith(`${href}/`)
   }
+  const isProtectedHref = (href?: string) => {
+    if (!href) return false
+    return ["/dashboard", "/globalmatch", "/payment", "/profile", "/dreamtracker"].some(
+      (protectedPath) => href === protectedPath || href.startsWith(`${protectedPath}/`)
+    )
+  }
 
   const renderNavItem = (link: NavLink) => {
     if (!canShowLink(link)) {
@@ -148,6 +154,7 @@ export function Navbar({ className, ...props }: Readonly<React.HTMLAttributes<HT
       <Link
         key={link.href}
         href={link.href!}
+        prefetch={!isProtectedHref(link.href)}
         className={cn(
           "transition-colors hover:text-[#f58a1f]",
           active ? "text-[#f58a1f]" : "text-black"
@@ -187,10 +194,11 @@ export function Navbar({ className, ...props }: Readonly<React.HTMLAttributes<HT
 
         <div className="flex w-1/3 justify-end items-center gap-2">
           {isMounted && isAuthenticated && !isPremiumUser && (
-            <Link
-              href="/payment"
-              className="md:hidden rounded-md bg-[#f58a1f] px-3 py-2 text-xs font-bold text-white"
-            >
+              <Link
+                href="/payment"
+                prefetch={false}
+                className="md:hidden rounded-md bg-[#f58a1f] px-3 py-2 text-xs font-bold text-white"
+              >
               Subscribe
             </Link>
           )}
@@ -242,7 +250,7 @@ export function Navbar({ className, ...props }: Readonly<React.HTMLAttributes<HT
                   <>
                     {!isPremiumUser && (
                       <Button asChild className="rounded-xl bg-[#f58a1f] px-4 text-white hover:bg-[#dd7611]">
-                        <Link href="/payment">Subscribe Now</Link>
+                        <Link href="/payment" prefetch={false}>Subscribe Now</Link>
                       </Button>
                     )}
 
@@ -275,7 +283,7 @@ export function Navbar({ className, ...props }: Readonly<React.HTMLAttributes<HT
                           )}
 
                           <Button asChild variant="outline" className="mt-3 w-full">
-                            <Link href="/profile" onClick={() => setIsProfileMenuOpen(false)}>
+                            <Link href="/profile" prefetch={false} onClick={() => setIsProfileMenuOpen(false)}>
                               Profile
                             </Link>
                           </Button>
@@ -324,6 +332,7 @@ export function Navbar({ className, ...props }: Readonly<React.HTMLAttributes<HT
                 <Link
                   key={link.href}
                   href={link.href!}
+                  prefetch={!isProtectedHref(link.href)}
                   onClick={() => setIsOpen(false)}
                   className="text-black"
                 >
@@ -335,6 +344,7 @@ export function Navbar({ className, ...props }: Readonly<React.HTMLAttributes<HT
             {isMounted && isAuthenticated && (
               <Link
                 href="/profile"
+                prefetch={false}
                 onClick={() => setIsOpen(false)}
                 className="text-black"
               >
@@ -343,7 +353,7 @@ export function Navbar({ className, ...props }: Readonly<React.HTMLAttributes<HT
             )}
 
             {isMounted && isAuthenticated && !isPremiumUser && (
-              <Link href="/payment" onClick={() => setIsOpen(false)}>
+              <Link href="/payment" prefetch={false} onClick={() => setIsOpen(false)}>
                 <button className="w-full rounded-md bg-[#f58a1f] px-3 py-2 font-bold text-white">
                   Subscribe Now
                 </button>
@@ -404,7 +414,7 @@ export function Navbar({ className, ...props }: Readonly<React.HTMLAttributes<HT
               className="rounded-2xl bg-[#f58a1f] text-white hover:bg-[#dd7611]"
               asChild
             >
-              <Link href="/globalmatch" onClick={() => setComingSoonItem(null)}>
+              <Link href="/globalmatch" prefetch={false} onClick={() => setComingSoonItem(null)}>
                 Buka Globalmatch AI
               </Link>
             </Button>

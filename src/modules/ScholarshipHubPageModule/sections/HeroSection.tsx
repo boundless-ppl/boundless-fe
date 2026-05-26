@@ -23,6 +23,7 @@ export const HeroSection = () => {
       <div className="mt-5">
         <Link
           href="/globalmatch"
+          prefetch={false}
           className="inline-flex items-center gap-1.5 rounded-full border border-[#f58a1f]/40 px-4 py-1.5 text-xs font-medium text-[#f58a1f] transition-colors hover:bg-[#f58a1f]/5"
         >
           <Sparkles className="h-3 w-3" />
