@@ -15,7 +15,7 @@ type UploadState = {
   error: string | null;
 };
 
-const MAX_TOTAL_FILE_SIZE_BYTES = 350 * 1024;
+const MAX_TOTAL_FILE_SIZE_BYTES = 2 * 1024 * 1024;
 
 export function DocumentStep({ onNext }: Readonly<DocumentStepProps>) {
   const [cvFile, setCvFile] = useState<FileData | null>(null);
@@ -28,9 +28,9 @@ export function DocumentStep({ onNext }: Readonly<DocumentStepProps>) {
     (nextCvFile?.file.size ?? 0) + (nextTsFile?.file.size ?? 0);
 
   const getTotalSizeMessage = (sizeInBytes: number) =>
-    `Total ukuran CV dan transkrip maksimal 350 KB. Ukuran file Anda saat ini ${(
-      sizeInBytes / 1024
-    ).toFixed(2)} KB.`;
+    `Total ukuran CV dan transkrip maksimal 2 MB. Ukuran file Anda saat ini ${(
+      sizeInBytes / (1024 * 1024)
+    ).toFixed(2)} MB.`;
 
   const applyUploadState = (type: UploadKind, nextState: UploadState) => {
     if (type === "cv") {
@@ -96,7 +96,7 @@ export function DocumentStep({ onNext }: Readonly<DocumentStepProps>) {
         </DialogDescription>
         <div className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-orange-200 bg-orange-50 px-3 py-1">
           <AlertCircle className="w-3 h-3 text-orange-500 shrink-0" />
-          <span className="text-[11px] text-orange-600 font-medium">PDF, JPG, PNG · Maks. 350 KB gabungan</span>
+          <span className="text-[11px] text-orange-600 font-medium">PDF, JPG, PNG · Maks. 2 MB gabungan</span>
         </div>
       </div>
 

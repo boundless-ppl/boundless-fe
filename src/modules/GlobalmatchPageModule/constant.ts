@@ -11,14 +11,10 @@ export const REGIONS = [
 ];
 
 export const COUNTRIES = [
-  "United States",
-  "United Kingdom",
-  "Germany",
   "Singapore",
-  "Japan",
-  "Australia",
-  "Malaysia",
+  "Germany",
   "Canada",
+  "Japan",
 ];
 
 export const FIELDS_OF_STUDY = [

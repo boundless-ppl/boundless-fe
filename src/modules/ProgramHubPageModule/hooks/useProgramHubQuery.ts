@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getPrograms } from "@/features/programhub/services/program.service";
 import type { ProgramHubFilters, ProgramHubQueryState, ProgramSortValue } from "../types";
 
@@ -121,16 +121,13 @@ export function useProgramHubQuery() {
     setPage(nextPage);
   }
 
-  const countryOptions = useMemo(() => {
-    const all = queryState.programs
-      .map((item) => item.universitas.negara.trim())
-      .filter((negara) => negara.length > 0);
-    const unique = Array.from(new Set(all)).sort((a, b) => a.localeCompare(b));
-    if (filters.negara && !unique.includes(filters.negara)) {
-      unique.unshift(filters.negara);
-    }
-    return unique;
-  }, [queryState.programs, filters.negara]);
+  const countryOptions = [
+    "Germany",
+    "Japan",
+    "Singapore",
+    "United Kingdom",
+    "United States",
+  ];
 
   return {
     filters,

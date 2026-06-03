@@ -4,7 +4,7 @@ export interface FileValidationResult {
 }
 
 export const FILE_VALIDATION = {
-  MAX_SIZE: 350 * 1024, // 350KB
+  MAX_SIZE: 2 * 1024 * 1024, // 2MB
   ALLOWED_TYPES: {
     DOCUMENT: [
       "application/pdf",
